@@ -4,10 +4,10 @@
 	"webDir": "www",
 	"backgroundColor": "#eef2fa",
 	"plugins": {
-		"StatusBar": {
+		"SystemBars": {
+			"insetsHandling": "css",
 			"style": "LIGHT",
-			"backgroundColor": "#f4f7fd",
-			"overlaysWebView": false
+			"initialViewportFitValueHint": "cover"
 		}
 	}
 }

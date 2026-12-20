@@ -21,6 +21,9 @@ Built with Capacitor, so the app is the exact same HTML/CSS/JS inside a native A
 `npm install && npm run apk`
 The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
+## Logo
+The app icon and splash screen use the Script Book logo (frosted glass tile with a play button). A 512x512 copy for Google Play is in `store-icon-512.png`.
+
 ## Changing the app
 Edit `www/index.html`, then run `npx cap sync android` and build again.
 
@@ -32,5 +35,5 @@ Edit `www/index.html`, then run `npx cap sync android` and build again.
 ## Structure
 - `www/` the app (index.html, fonts, JSZip)
 - `android/` the native Android project (Gradle, manifest, icons)
-- `capacitor.config.json` app id `com.scriptbook.app`, name, status bar colour
+- `capacitor.config.json` app id `com.scriptbook.app`, name, system bar style
 - `.github/workflows/build-apk.yml` cloud APK build
