@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Script Book</string>
+    <string name="title_activity_main">Script Book</string>
+    <string name="package_name">com.scriptbook.app</string>
+    <string name="custom_url_scheme">com.scriptbook.app</string>
+</resources>

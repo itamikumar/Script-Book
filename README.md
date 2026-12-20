@@ -1,15 +1,36 @@
-# Script Book for Android
+# Script Book (Android app)
 
-This repository packages the original Script Book HTML app in a lightweight Android WebView shell.
+Same design and features as the web version: projects, video plan, sections with On screen / You say, word count, Export (JSON, Word, Markdown, Text, CSV, HTML) and Import (restores everything on any device).
 
-## Build the APK with GitHub Actions
+Built with Capacitor, so the app is the exact same HTML/CSS/JS inside a native Android shell. Everything works offline.
 
-1. Open the **Actions** tab.
-2. Select **Build Script Book APK**.
-3. Wait for the run to complete.
-4. Open the successful run and download the **ScriptBook-debug-apk** artifact.
-5. Extract the ZIP to get `app-debug.apk`, then install it on your Android device.
+## Get the APK (pick one)
 
-Every push to the default branch triggers a new build. You can also start one manually using **Actions → Build Script Book APK → Run workflow**.
+**A. No Android Studio (GitHub builds it for you)**
+1. Create a new GitHub repository and upload this whole folder (without `node_modules`).
+2. Open the repo, go to **Actions**, choose **Build Android APK**, press **Run workflow**.
+3. When it finishes, download the **script-book-apk** artifact, unzip it, and copy `app-debug.apk` to your phone.
+4. Open it on the phone and allow "install unknown apps" when asked.
 
-The app stores projects in Android WebView local storage on the device. Internet access is used for the app's externally hosted font and JSZip library.
+**B. Android Studio**
+1. Install Node 22+ and Android Studio.
+2. In this folder run: `npm install`, then `npx cap sync android`, then `npx cap open android`.
+3. In Android Studio press **Build > Build APK(s)**, or press Run with your phone connected.
+
+**C. Command line** (needs JDK 21 and the Android SDK)
+`npm install && npm run apk`
+The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Changing the app
+Edit `www/index.html`, then run `npx cap sync android` and build again.
+
+## Notes
+- Data is stored inside the app on the phone. Use Export > Backup (.json) now and then, and Import to restore.
+- Export opens the Android share sheet: choose "Save to device", Drive, WhatsApp, etc.
+- The debug APK is fine for personal use. For Google Play you need a signed release build (create a keystore in Android Studio: Build > Generate Signed Bundle / APK).
+
+## Structure
+- `www/` the app (index.html, fonts, JSZip)
+- `android/` the native Android project (Gradle, manifest, icons)
+- `capacitor.config.json` app id `com.scriptbook.app`, name, status bar colour
+- `.github/workflows/build-apk.yml` cloud APK build
