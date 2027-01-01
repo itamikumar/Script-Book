@@ -2,7 +2,7 @@ name: Build Script Book APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, VERSION-2]
   workflow_dispatch:
 
 permissions:
