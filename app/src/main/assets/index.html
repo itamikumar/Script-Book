@@ -907,19 +907,31 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     if(!user) return;
     activeUser=user;status("Connecting your private workspace…");
     var result=await client.from("scriptbook_workspaces").select("workspace").eq("user_id",user.id).maybeSingle();
-    if(result.error){activeUser=null;showGate("signin");status("Could not load your workspace: "+result.error.message,true);return;}
-    var owner=localStorage.getItem(OWNER_KEY);
-    if(result.data && result.data.workspace && Array.isArray(result.data.workspace.projects)){
-      localStorage.setItem(KEY,JSON.stringify(result.data.workspace));
-    }else if(owner && owner!==user.id){
-      localStorage.removeItem(KEY);localStorage.removeItem("scriptbook:v1");
-      localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
-    }else if(!localStorage.getItem(KEY)){
-      localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
+    var cloudAvailable=!result.error;
+    if(result.error){
+      console.warn("Script Book workspace could not be loaded; keeping this user's local workspace:",result.error);
+      document.getElementById("sbSyncState").textContent="Sync unavailable";
+      // A temporary database/network/RLS error must not sign the user out.
+      // Never reuse another account's local workspace as a fallback.
+      if(localStorage.getItem(OWNER_KEY)!==user.id){
+        localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
+      }else if(!localStorage.getItem(KEY)){
+        localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
+      }
+    }else{
+      var owner=localStorage.getItem(OWNER_KEY);
+      if(result.data && result.data.workspace && Array.isArray(result.data.workspace.projects)){
+        localStorage.setItem(KEY,JSON.stringify(result.data.workspace));
+      }else if(owner && owner!==user.id){
+        localStorage.removeItem(KEY);localStorage.removeItem("scriptbook:v1");
+        localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
+      }else if(!localStorage.getItem(KEY)){
+        localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
+      }
     }
     localStorage.setItem(OWNER_KEY,user.id);
     window.__scriptBookUserId=user.id;
-    window.__scriptBookCloudSave=function(workspace){
+    window.__scriptBookCloudSave=cloudAvailable?function(workspace){
       if(!activeUser || activeUser.id!==user.id || !workspace) return;
       document.getElementById("sbSyncState").textContent="Saving…";
       clearTimeout(syncTimer);
@@ -932,7 +944,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
           else document.getElementById("sbSyncState").textContent="Synced";
         }).catch(function(e){document.getElementById("sbSyncState").textContent="Sync issue";console.error(e);});
       },650);
-    };
+    }:null;
     document.getElementById("sbAccountEmail").textContent=user.email||"Signed in";
     document.getElementById("sbAccount").hidden=false;
     gate.hidden=true;shell.hidden=false;
