@@ -723,7 +723,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
 </style>
 </head>
 <body>
-<div id="sbAuthGate" role="dialog" aria-modal="true" aria-labelledby="sbAuthTitle">
+<div id="sbAuthGate" hidden role="dialog" aria-modal="true" aria-labelledby="sbAuthTitle">
   <div class="sb-auth-card">
     <div class="sb-auth-mark" aria-hidden="true">SB</div>
     <h1 id="sbAuthTitle">Welcome to Script Book</h1>
@@ -985,7 +985,8 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
   });
   (async function(){
     if(!window.supabase || !window.supabase.createClient){showGate("signin");status("Could not load secure sign-in. Check your internet connection and refresh.",true);return;}
-    showGate("signin");
+    // Keep the login form hidden while checking the persisted Supabase session.
+    // Only show it after confirming that no valid session exists.
     var s=await client.auth.getSession();
     if(s.error){status(s.error.message,true);return;}
     if(s.data.session){if(recovery)showGate("update");else await connectUser(s.data.session.user);}
