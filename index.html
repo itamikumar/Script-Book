@@ -697,10 +697,52 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
   }
 }
 
+
+/* Script Book account access */
+#sbAuthGate[hidden],#sbAccount[hidden]{display:none!important}
+#sbAuthGate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:radial-gradient(900px 650px at 10% 0%,rgba(132,143,255,.26),transparent 68%),linear-gradient(135deg,#f7f8fc,#eff1f9 55%,#f7f5fb)}
+.sb-auth-card{width:min(440px,100%);padding:34px;border-radius:24px;background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 28px 90px -34px rgba(38,43,92,.32);color:#282c48}
+.sb-auth-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#7167e8,#554bc2);color:#fff;font-weight:800;letter-spacing:-.06em;box-shadow:0 8px 20px rgba(98,87,217,.24)}
+.sb-auth-card h1{font-size:1.75rem;letter-spacing:-.04em;margin:22px 0 7px}
+.sb-auth-sub{color:#777d98;font-size:.93rem;line-height:1.55;margin:0 0 24px}
+.sb-auth-card label{display:block;font-size:.8rem;font-weight:700;color:#555b7b;margin:14px 0 7px}
+.sb-auth-card input{width:100%;border:1px solid rgba(67,72,130,.16);border-radius:11px;padding:12px 13px;background:#fbfbfe;color:#282c48;font:500 .96rem var(--sans);outline:none}
+.sb-auth-card input:focus{border-color:#7167e8;box-shadow:0 0 0 3px rgba(98,87,217,.12)}
+.sb-auth-primary{width:100%;margin-top:20px;padding:12px;border:0;border-radius:11px;background:linear-gradient(135deg,#7167e8,#594fc4);color:#fff;font:700 .94rem var(--sans);cursor:pointer;box-shadow:0 8px 20px rgba(98,87,217,.2)}
+.sb-auth-primary:disabled{opacity:.6;cursor:wait}
+.sb-auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:17px}
+.sb-auth-links button{border:0;background:none;color:#6257d9;font:600 .82rem var(--sans);cursor:pointer;padding:4px 0}
+#sbAuthMessage{min-height:22px;margin:14px 0 0;font-size:.82rem;line-height:1.45;color:#626985}
+#sbAuthMessage.error{color:#b3261e}
+#sbAccount{display:flex;align-items:center;gap:9px;margin-left:auto;min-width:0}
+#sbAccountEmail{font-size:.78rem;color:#626985;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbSyncState{font-size:.72rem;color:#16836f;white-space:nowrap}
+#sbSignOut{font-size:.76rem;padding:7px 10px}
+@media(max-width:600px){.sb-auth-card{padding:26px 22px}.sb-auth-card h1{font-size:1.55rem}#sbAccountEmail{max-width:105px}#sbSyncState{display:none}}
+
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="sbAuthGate" role="dialog" aria-modal="true" aria-labelledby="sbAuthTitle">
+  <div class="sb-auth-card">
+    <div class="sb-auth-mark" aria-hidden="true">SB</div>
+    <h1 id="sbAuthTitle">Welcome to Script Book</h1>
+    <p class="sb-auth-sub" id="sbAuthSubtitle">Sign in to access your scripts from the website and app.</p>
+    <form id="sbAuthForm">
+      <label for="sbAuthEmail">Email address</label>
+      <input id="sbAuthEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="sbAuthPassword">Password</label>
+      <input id="sbAuthPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+      <button class="sb-auth-primary" id="sbAuthSubmit" type="submit">Sign in</button>
+    </form>
+    <div class="sb-auth-links">
+      <button type="button" id="sbAuthSwitch">Create account</button>
+      <button type="button" id="sbAuthForgot">Forgot password?</button>
+    </div>
+    <p id="sbAuthMessage" role="status" aria-live="polite">Secure account access powered by Supabase.</p>
+  </div>
+</div>
+<div class="wrap" id="sbAppShell" hidden>
   <div class="layout">
     <!-- Left sticky glass sidebar -->
     <aside class="projs">
@@ -753,6 +795,11 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
       <div class="top">
         <span class="rec" aria-hidden="true"></span>
         <input id="title" aria-label="Video title" placeholder="Name your video">
+        <div id="sbAccount" hidden>
+          <span id="sbAccountEmail"></span>
+          <span id="sbSyncState">Cloud connected</span>
+          <button class="btn" id="sbSignOut" type="button">Sign out</button>
+        </div>
       </div>
 
       <main class="book">
@@ -830,6 +877,109 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Auth gate and per-user cloud workspace bootstrap. */
+(function(){
+  var SUPABASE_URL="https://rnwpjeflzoppnlosuoxj.supabase.co";
+  var SUPABASE_KEY="sb_publishable_ZlIeFuPDTscHUqm8dZMbhQ_sGx5VbCU";
+  var SITE_URL="https://itamikumar.github.io/Script-Book/";
+  var KEY="scriptbook:v2", OWNER_KEY="scriptbook:cloud-owner";
+  var client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  window.__scriptBookSupabase=client;
+  var gate=document.getElementById("sbAuthGate"), shell=document.getElementById("sbAppShell");
+  var form=document.getElementById("sbAuthForm"), email=document.getElementById("sbAuthEmail"), password=document.getElementById("sbAuthPassword");
+  var submit=document.getElementById("sbAuthSubmit"), message=document.getElementById("sbAuthMessage");
+  var mode="signin", activeUser=null, started=false, recovery=false, syncTimer=null, syncQueue=Promise.resolve();
+  function status(t,isError){message.textContent=t;message.classList.toggle("error",!!isError);}
+  function showGate(next){
+    mode=next||"signin";gate.hidden=false;shell.hidden=true;
+    document.getElementById("sbAuthTitle").textContent=mode==="signup"?"Create your account":mode==="update"?"Choose a new password":"Welcome to Script Book";
+    document.getElementById("sbAuthSubtitle").textContent=mode==="signup"?"Create one account to keep your scripts in sync across devices.":mode==="update"?"Set a new password for your Script Book account.":"Sign in to access your scripts from the website and app.";
+    submit.textContent=mode==="signup"?"Create account":mode==="update"?"Update password":"Sign in";
+    document.getElementById("sbAuthSwitch").hidden=mode==="update";
+    document.getElementById("sbAuthForgot").hidden=mode!=="signin";
+    password.autocomplete=mode==="signup"?"new-password":mode==="update"?"new-password":"current-password";
+    password.value="";status(mode==="update"?"Enter your new password.":"Secure account access powered by Supabase.");
+  }
+  function defaultWorkspace(){return {current:0,projects:[{title:"",plan:"",active:0,sections:["Hook","Intro","Main point 1","Main point 2","Story or example","Call to action","Outro"].map(function(name){return {name:name,screen:"",say:"",showScreen:true};}),assets:[]}]};}
+  async function connectUser(user){
+    if(!user) return;
+    activeUser=user;status("Connecting your private workspace…");
+    var result=await client.from("scriptbook_workspaces").select("workspace").eq("user_id",user.id).maybeSingle();
+    if(result.error){activeUser=null;showGate("signin");status("Could not load your workspace: "+result.error.message,true);return;}
+    var owner=localStorage.getItem(OWNER_KEY);
+    if(result.data && result.data.workspace && Array.isArray(result.data.workspace.projects)){
+      localStorage.setItem(KEY,JSON.stringify(result.data.workspace));
+    }else if(owner && owner!==user.id){
+      localStorage.removeItem(KEY);localStorage.removeItem("scriptbook:v1");
+      localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
+    }else if(!localStorage.getItem(KEY)){
+      localStorage.setItem(KEY,JSON.stringify(defaultWorkspace()));
+    }
+    localStorage.setItem(OWNER_KEY,user.id);
+    window.__scriptBookUserId=user.id;
+    window.__scriptBookCloudSave=function(workspace){
+      if(!activeUser || activeUser.id!==user.id || !workspace) return;
+      document.getElementById("sbSyncState").textContent="Saving…";
+      clearTimeout(syncTimer);
+      var snapshot=JSON.parse(JSON.stringify(workspace));
+      syncTimer=setTimeout(function(){
+        syncQueue=syncQueue.then(async function(){
+          if(!activeUser || activeUser.id!==user.id) return;
+          var saved=await client.from("scriptbook_workspaces").upsert({user_id:user.id,workspace:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+          if(saved.error){document.getElementById("sbSyncState").textContent="Sync issue";console.error("Script Book cloud sync failed:",saved.error);}
+          else document.getElementById("sbSyncState").textContent="Synced";
+        }).catch(function(e){document.getElementById("sbSyncState").textContent="Sync issue";console.error(e);});
+      },650);
+    };
+    document.getElementById("sbAccountEmail").textContent=user.email||"Signed in";
+    document.getElementById("sbAccount").hidden=false;
+    gate.hidden=true;shell.hidden=false;
+    if(!started){started=true;window.dispatchEvent(new Event("scriptbook:authenticated"));setTimeout(function(){try{var w=JSON.parse(localStorage.getItem(KEY)||"null");if(w)window.__scriptBookCloudSave(w);}catch(e){}},1200);}
+  }
+  form.addEventListener("submit",async function(e){
+    e.preventDefault();submit.disabled=true;
+    try{
+      var em=email.value.trim(), pw=password.value;
+      if(mode==="signup"){
+        var r=await client.auth.signUp({email:em,password:pw,options:{emailRedirectTo:SITE_URL}});
+        if(r.error) throw r.error;
+        if(r.data.session){await connectUser(r.data.user);}
+        else status("Account created. Check your email and confirm the address, then return here and sign in.");
+      }else if(mode==="update"){
+        var u=await client.auth.updateUser({password:pw});if(u.error)throw u.error;
+        status("Password updated. Opening your workspace…");await connectUser(u.data.user);
+      }else{
+        var s=await client.auth.signInWithPassword({email:em,password:pw});if(s.error)throw s.error;
+        await connectUser(s.data.user);
+      }
+    }catch(err){status(err.message||"Authentication failed. Please try again.",true);}
+    finally{submit.disabled=false;}
+  });
+  document.getElementById("sbAuthSwitch").addEventListener("click",function(){showGate(mode==="signup"?"signin":"signup");});
+  document.getElementById("sbAuthForgot").addEventListener("click",async function(){
+    var em=email.value.trim();if(!em){status("Enter your email address first.",true);email.focus();return;}
+    var r=await client.auth.resetPasswordForEmail(em,{redirectTo:SITE_URL});
+    status(r.error?r.error.message:"If an account exists for that email, a password reset link has been sent.",!!r.error);
+  });
+  document.getElementById("sbSignOut").addEventListener("click",async function(){
+    clearTimeout(syncTimer);await syncQueue;await client.auth.signOut();activeUser=null;started=false;window.__scriptBookCloudSave=null;
+    document.getElementById("sbAccount").hidden=true;showGate("signin");
+  });
+  client.auth.onAuthStateChange(function(event,session){
+    if(event==="PASSWORD_RECOVERY"){recovery=true;showGate("update");}
+    if(event==="SIGNED_OUT"){activeUser=null;started=false;window.__scriptBookCloudSave=null;showGate("signin");}
+  });
+  (async function(){
+    if(!window.supabase || !window.supabase.createClient){showGate("signin");status("Could not load secure sign-in. Check your internet connection and refresh.",true);return;}
+    showGate("signin");
+    var s=await client.auth.getSession();
+    if(s.error){status(s.error.message,true);return;}
+    if(s.data.session){if(recovery)showGate("update");else await connectUser(s.data.session.user);}
+  })().catch(function(e){showGate("signin");status(e.message||"Unable to start secure sign-in.",true);});
+})();
+</script>
 <script>
 /* Detect the usable viewport's aspect ratio and assign a responsive layout profile. */
 (function(){
@@ -864,6 +1014,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     else if(query.addListener) query.addListener(scheduleMeasure);
   }
 })();
+window.addEventListener("scriptbook:authenticated", function(){
 (function(){
   var KEY_V1 = "scriptbook:v1";
   var KEY_V2 = "scriptbook:v2";
@@ -960,6 +1111,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
   function save(){
     syncVisiblePage();
     try{ localStorage.setItem(KEY_V2, JSON.stringify(store)); storageOk = true; }catch(e){ storageOk = false; }
+    if(window.__scriptBookCloudSave) window.__scriptBookCloudSave(store);
     savedNote();
     return storageOk;
   }
@@ -2025,6 +2177,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
   hydrateProjectAssets();
   updateUndoBtns();
 })();
+});
 </script>
 </body>
 </html>
