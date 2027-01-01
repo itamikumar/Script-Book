@@ -5,6 +5,10 @@ on:
     branches: [main, master, VERSION-2]
   workflow_dispatch:
 
+concurrency:
+  group: script-book-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
