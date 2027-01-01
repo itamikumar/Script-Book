@@ -597,6 +597,51 @@ textarea:focus{border-color:rgba(98,87,217,.26)}
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* ===== Premium interaction system ===== */
+:root{
+  --ease-out:cubic-bezier(.2,.75,.25,1);
+  --ease-spring:cubic-bezier(.2,.85,.25,1.18);
+}
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.projs,.book{transition:box-shadow .35s var(--ease-out),border-color .3s var(--ease-out),transform .35s var(--ease-out)}
+.projs:hover,.book:hover{box-shadow:0 26px 68px -34px rgba(38,43,92,.32),0 3px 14px rgba(50,55,100,.045),inset 0 1px 0 #fff}
+.btn,.projs select,.toc button,.name,.top input,textarea,.expmenu,.asset-dialog{
+  transition-timing-function:var(--ease-out);
+}
+.btn{position:relative;isolation:isolate;overflow:hidden;transition:background .22s var(--ease-out),color .22s var(--ease-out),border-color .22s var(--ease-out),box-shadow .25s var(--ease-out),transform .22s var(--ease-spring)}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.975);box-shadow:none}
+.btn.solid{background-size:160% 160%;background-position:0% 50%;transition:background-position .4s var(--ease-out),box-shadow .25s var(--ease-out),transform .22s var(--ease-spring)}
+.btn.solid:hover:not(:disabled){background-position:100% 50%}
+.projs select{transition:border-color .22s,box-shadow .22s,background .22s}
+.projs select:focus{outline:none;border-color:rgba(98,87,217,.42);box-shadow:0 0 0 4px rgba(98,87,217,.09)}
+.toc li{transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.toc button{transition:background .24s var(--ease-out),color .24s var(--ease-out),transform .24s var(--ease-out),box-shadow .24s var(--ease-out)}
+.toc li.on button{animation:sectionSelect .32s var(--ease-spring)}
+@keyframes sectionSelect{0%{transform:scale(.975)}65%{transform:scale(1.012)}100%{transform:scale(1)}}
+.toc li:not(.on) button:hover{transform:translateX(3px)}
+.right.flip{animation:pageArrive .42s var(--ease-out)}
+@keyframes pageArrive{from{opacity:0;transform:translate3d(10px,5px,0);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
+textarea,.name,.top input{transition:background .25s var(--ease-out),border-color .25s var(--ease-out),box-shadow .25s var(--ease-out),color .25s var(--ease-out)}
+textarea:focus{box-shadow:0 0 0 4px rgba(98,87,217,.085),0 8px 24px rgba(54,53,120,.045)}
+.expmenu{transform-origin:top left;animation:menuReveal .24s var(--ease-out)}
+@keyframes menuReveal{from{opacity:0;transform:translateY(-7px) scale(.985);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
+.msg{animation:statusIn .25s var(--ease-out)}
+@keyframes statusIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.asset-modal:not([hidden]){animation:overlayIn .22s ease-out}
+.asset-dialog{animation:dialogIn .32s var(--ease-spring)}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+@keyframes dialogIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+::selection{background:rgba(98,87,217,.22);color:#27294b}
+@media(hover:hover){
+  .projs .btn:hover:not(:disabled){transform:translateY(-2px)}
+  .left .btn:hover:not(:disabled){transform:translateY(-1px)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -639,21 +684,13 @@ textarea:focus{border-color:rgba(98,87,217,.26)}
         <button class="btn" id="redoBtn" type="button" disabled title="Redo (Ctrl/Cmd+Y)">↷ Redo</button>
       </div>
 
-      <div class="side-div" aria-hidden="true"></div>
-
-      <!-- Media Assets Panel -->
-      <div class="assets-head">
-        <h2>Media assets</h2>
-        <span class="asset-count" id="assetTotal">0</span>
+      <!-- Media attachment controls removed from the visible interface. -->
+      <div hidden aria-hidden="true">
+        <span id="assetTotal">0</span>
+        <button id="addAsset" type="button"></button>
+        <input type="file" id="assetFile" multiple>
+        <ul id="assetList"></ul>
       </div>
-      <div class="asset-tabs" role="tablist" aria-label="Asset type">
-        <button type="button" class="asset-tab on" role="tab" aria-selected="true" data-type="video">Video</button>
-        <button type="button" class="asset-tab" role="tab" aria-selected="false" data-type="audio">Audio</button>
-        <button type="button" class="asset-tab" role="tab" aria-selected="false" data-type="photo">Photo</button>
-      </div>
-      <button class="btn" id="addAsset" type="button">+ Add Video</button>
-      <input type="file" id="assetFile" multiple accept="video/*" hidden>
-      <ul class="asset-list" id="assetList"></ul>
     </aside>
 
     <!-- Main Stage -->
