@@ -418,7 +418,48 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
   function pn(p){return p.title||"Untitled video"}
   function toMD(list){return list.map(function(p){var o="# "+pn(p)+"\n\n";if(p.plan)o+="## Video plan\n\n"+p.plan+"\n\n";p.sections.forEach(function(s){o+="## "+s.name+"\n\n**On screen:**\n\n"+(s.screen||"-")+"\n\n**You say:**\n\n"+(s.say||"-")+"\n\n"});return o}).join("---\n\n")+cmt(list)+"\n"}
   function toTXT(list){return list.map(function(p){var o=pn(p).toUpperCase()+"\n"+"=".repeat(Math.max(8,pn(p).length))+"\n\n";if(p.plan)o+="VIDEO PLAN\n"+p.plan+"\n\n";p.sections.forEach(function(s){o+="["+s.name+"]\nON SCREEN:\n"+(s.screen||"-")+"\nYOU SAY:\n"+(s.say||"-")+"\n\n"});return o}).join("\n")+"\n---\nScript Book data. Keep this line as it is, it restores everything when you import this file:\n"+marker(list)+"\n"}
-  function toHTML(list){var b=list.map(function(p){var o="<h1>"+esc(pn(p))+"</h1>";if(p.plan)o+="<h2>Video plan</h2><p>"+esc(p.plan)+"</p>";p.sections.forEach(function(s){o+="<h2>"+esc(s.name)+"</h2><h3>On screen</h3><p>"+esc(s.screen||"-")+"</p><h3>You say</h3><p>"+esc(s.say||"-")+"</p>"});return o}).join("<hr>");return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>'+esc(pn(list[0]))+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}</style></head><body>'+b+cmt(list)+'\n</body></html>\n'}
+  function toHTML(list){var b=list.map(function(p){var o="<h1>"+esc(pn(p))+"</h1>";if(p.plan)o+="<h2>Video plan</h2><p>"+esc(p.plan)+"</p>";p.sections.forEach(function(s){o+="<h2>"+esc(s.name)+"</h2><h3>On screen</h3><p>"+esc(s.screen||"-")+"</p><h3>You say</h3><p>"+esc(s.say||"-")+"</p>"});return o}).join("<hr>");return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>'+esc(pn(list[0]))+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}
+
+/* ---- Luxe midnight / champagne visual finish (palette only) ---- */
+:root{--ink:#202b32;--muted:#78858a;--rule:rgba(39,55,59,.13);--rec:#b58b52;--on-rec:#171d20;--edge:rgba(32,46,51,.18);--paper:#fffdf8;--paper2:#f0ede5;--desk:#101a22;--onDesk:#f5eee2}
+html{background:#101a22}
+body{color:#f5eee2;background:radial-gradient(ellipse 75% 60% at 4% -8%,rgba(34,105,96,.48),transparent 68%),radial-gradient(ellipse 64% 58% at 100% 18%,rgba(173,128,70,.26),transparent 70%),radial-gradient(ellipse 58% 55% at 48% 110%,rgba(36,67,75,.55),transparent 72%),linear-gradient(135deg,#101a22 0%,#17242b 48%,#111b22 100%) fixed}
+body::before{background:#101a22}
+.top{color:#f5eee2}
+.top input{color:#fffaf0;border-bottom-color:rgba(231,208,169,.32)}
+.top input::placeholder{color:#a5a39a}
+.top input:focus{border-bottom-color:#d7b77e}
+.rec{background:linear-gradient(145deg,#f0d49b 0%,#b58b52 55%,#8d673b 100%);box-shadow:0 0 0 4px rgba(205,164,103,.13),0 0 22px rgba(205,164,103,.28)}
+.book{--ink:#26343a;--muted:#78858a;--rule:rgba(39,55,59,.13);--edge:rgba(32,46,51,.18);color:#26343a;background:linear-gradient(145deg,#fffefa 0%,#f7f4ec 48%,#eeeae0 100%);border:1px solid rgba(246,230,201,.8);box-shadow:0 36px 90px -34px rgba(0,0,0,.66),0 10px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.98)}
+.left{background:linear-gradient(160deg,#f1eee6 0%,#e8e8df 55%,#e3e9e3 100%);border-right:1px solid rgba(38,52,58,.12)}
+.right{background:linear-gradient(145deg,rgba(255,254,250,.96),rgba(247,245,238,.96))}
+.left h2{color:#7d796e}
+.toc li.on button{color:#fffaf0;background:linear-gradient(112deg,#1d655d 0%,#28796d 48%,#b18a54 145%);box-shadow:0 7px 18px rgba(26,91,81,.24),inset 0 1px 0 rgba(255,255,255,.22)}
+.toc li.on .w{color:rgba(255,250,240,.76)}
+.toc li:not(.on) button:hover{background:linear-gradient(90deg,rgba(39,119,105,.11),rgba(181,139,82,.08))}
+.btn{color:#34464a;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(239,237,228,.78));border-color:rgba(54,70,70,.2);box-shadow:0 2px 5px rgba(32,46,51,.035)}
+.btn:hover{color:#205e55;background:linear-gradient(135deg,#fffdf7,#e7eee7);border-color:rgba(39,119,105,.42)}
+.btn.solid{color:#fffaf0;border-color:#276f64;background:linear-gradient(120deg,#1c6259 0%,#28796c 56%,#a47b48 150%);box-shadow:0 7px 18px rgba(27,91,80,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.solid:hover{color:#fff;background:linear-gradient(120deg,#174f49,#216b60 60%,#936c3f 150%)}
+.projs{color:#f4ecdf;background:linear-gradient(145deg,rgba(34,53,59,.96),rgba(19,34,41,.96));border:1px solid rgba(222,190,139,.28);box-shadow:0 22px 48px -24px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09)}
+.projs h2{color:#ddc69e}
+.projs select{color:#f8f0e3;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.045));border:1px solid rgba(222,190,139,.27)}
+.projs select option{background:#1b2a31;color:#f8f0e3}
+.projs select:hover{border-color:rgba(222,190,139,.62)}
+.projs select:focus-visible{outline-color:#d6b477}
+.projs .btn{color:#f5ecdf;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.045));border-color:rgba(222,190,139,.27);box-shadow:none}
+.projs .btn:hover{color:#fff8ed;background:linear-gradient(120deg,rgba(40,121,108,.42),rgba(181,139,82,.2));border-color:rgba(222,190,139,.55)}
+.msg{color:#d1c4ad}
+.total,.stat,.hint{color:#7b898b}
+.name,.pt{color:#26343a}
+.name:focus,.top input:focus,.right textarea:focus{border-color:rgba(181,139,82,.48);box-shadow:0 0 0 3px rgba(181,139,82,.13),0 14px 30px -18px rgba(33,57,57,.28),inset 0 1px 0 #fff}
+textarea{caret-color:#a77c48}
+textarea::placeholder,.book textarea::placeholder{color:#9a9d93}
+::selection{background:rgba(181,139,82,.28);color:#26343a}
+.nav{background:linear-gradient(115deg,rgba(255,253,247,.98),rgba(239,237,228,.98));border-color:rgba(181,139,82,.22)}
+@media(max-width:760px){body::before{background:rgba(16,26,34,.96)}.left{background:linear-gradient(150deg,#f1eee6,#e5e9e1);border-bottom-color:rgba(38,52,58,.12)}.toc button{background:rgba(38,52,58,.065)}.toc li.on button{background:linear-gradient(112deg,#1d655d,#28796d 60%,#b18a54 150%);color:#fffaf0}.nav{background:linear-gradient(115deg,rgba(255,253,247,.98),rgba(239,237,228,.98));box-shadow:0 10px 28px -12px rgba(0,0,0,.32)}}
+
+</style></head><body>'+b+cmt(list)+'\n</body></html>\n'}
   function csvq(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
   function toCSV(list){var r=[["project","section","on_screen","you_say"]];list.forEach(function(p){r.push([p.title,"(plan)","",p.plan||""]);p.sections.forEach(function(s){r.push([p.title,s.name,s.screen,s.say])})});return "\ufeff"+r.map(function(x){return x.map(csvq).join(",")}).join("\r\n")+"\r\n"}
   function xe(s){return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
