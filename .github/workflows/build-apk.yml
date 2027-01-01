@@ -1,4 +1,4 @@
-name: Build Script Book APK
+name: Build Script Book APK # Includes the VERSION-2 responsive app and launcher branding
 
 on:
   push:
