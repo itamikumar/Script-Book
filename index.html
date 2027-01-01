@@ -642,6 +642,61 @@ textarea:focus{box-shadow:0 0 0 4px rgba(98,87,217,.085),0 8px 24px rgba(54,53,1
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* ===== Adaptive screen-ratio layout engine ===== */
+html[data-screen-profile="wide-landscape"] .wrap{max-width:1680px;padding:clamp(16px,2vw,30px)}
+html[data-screen-profile="wide-landscape"] .layout{grid-template-columns:clamp(230px,19vw,290px) minmax(0,1fr);gap:clamp(16px,1.5vw,24px)}
+html[data-screen-profile="wide-landscape"] .book{grid-template-columns:minmax(210px,clamp(220px,20vw,290px)) minmax(0,1fr)}
+html[data-screen-profile="wide-landscape"] .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+html[data-screen-profile="compact-landscape"] .wrap{max-width:1500px;padding:12px 16px 22px}
+html[data-screen-profile="compact-landscape"] .layout{grid-template-columns:minmax(0,1fr);gap:12px}
+html[data-screen-profile="compact-landscape"] .projs{
+  position:relative;top:auto;max-height:none;display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:8px;padding:10px 12px
+}
+html[data-screen-profile="compact-landscape"] .projs h2{grid-column:1/-1;margin:0}
+html[data-screen-profile="compact-landscape"] .projs .iorow{grid-column:span 2}
+html[data-screen-profile="compact-landscape"] .projs .expmenu{grid-column:1/-1}
+html[data-screen-profile="compact-landscape"] .projs .auto-dl-opt{grid-column:1/-1}
+html[data-screen-profile="compact-landscape"] .book{grid-template-columns:minmax(175px,22%) minmax(0,1fr)}
+html[data-screen-profile="compact-landscape"] .left{padding:14px 12px;gap:8px}
+html[data-screen-profile="compact-landscape"] .right{padding:16px 18px;min-height:0}
+html[data-screen-profile="compact-landscape"] .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+html[data-screen-profile="compact-landscape"] textarea{min-height:clamp(170px,35vh,330px)}
+html[data-screen-profile="portrait"] .wrap{padding:10px 10px 22px}
+html[data-screen-profile="portrait"] .layout{grid-template-columns:minmax(0,1fr);gap:12px}
+html[data-screen-profile="portrait"] .projs{
+  position:relative;top:auto;max-height:none;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px
+}
+html[data-screen-profile="portrait"] .projs h2,
+html[data-screen-profile="portrait"] .projs .auto-dl-opt,
+html[data-screen-profile="portrait"] .projs .expmenu{grid-column:1/-1}
+html[data-screen-profile="portrait"] .projs .iorow{grid-column:span 2}
+html[data-screen-profile="portrait"] .book{grid-template-columns:minmax(0,1fr)}
+html[data-screen-profile="portrait"] .left{
+  border-right:0;border-bottom:1px solid var(--rule);border-radius:16px 16px 0 0;
+  padding:12px;gap:8px
+}
+html[data-screen-profile="portrait"] .toc{display:flex;flex-direction:row;gap:7px;overflow-x:auto;padding:2px 1px 7px;scroll-snap-type:x proximity}
+html[data-screen-profile="portrait"] .toc li{flex:0 0 auto;min-width:max-content;scroll-snap-align:start}
+html[data-screen-profile="portrait"] .toc button{width:auto;min-height:40px;padding:9px 12px 9px 30px}
+html[data-screen-profile="portrait"] .right{padding:16px 13px;min-height:0}
+html[data-screen-profile="portrait"] .cols{grid-template-columns:minmax(0,1fr);gap:12px}
+html[data-screen-profile="portrait"] textarea{min-height:clamp(150px,26dvh,280px)}
+html[data-screen-profile="square"] .layout{grid-template-columns:minmax(0,1fr);gap:14px}
+html[data-screen-profile="square"] .projs{position:relative;top:auto;max-height:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html[data-screen-profile="square"] .projs h2,html[data-screen-profile="square"] .projs .expmenu{grid-column:1/-1}
+html[data-screen-profile="square"] .projs .iorow{grid-column:span 2}
+html[data-screen-profile="square"] .book{grid-template-columns:minmax(180px,25%) minmax(0,1fr)}
+html[data-screen-profile="square"] .cols{grid-template-columns:minmax(0,1fr)}
+html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
+@media(prefers-reduced-motion:no-preference){
+  html[data-screen-profile] .layout,html[data-screen-profile] .book,html[data-screen-profile] .projs{
+    transition:grid-template-columns .28s cubic-bezier(.2,.75,.25,1),gap .28s ease,padding .28s ease
+  }
+}
+
 </style>
 </head>
 <body>
@@ -776,6 +831,39 @@ textarea:focus{box-shadow:0 0 0 4px rgba(98,87,217,.085),0 8px 24px rgba(54,53,1
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
+/* Detect the usable viewport's aspect ratio and assign a responsive layout profile. */
+(function(){
+  var root = document.documentElement;
+  var frame = 0;
+  function measureScreen(){
+    var vv = window.visualViewport;
+    var w = Math.round(vv && vv.width ? vv.width : document.documentElement.clientWidth || window.innerWidth);
+    var h = Math.round(vv && vv.height ? vv.height : document.documentElement.clientHeight || window.innerHeight);
+    if(!w || !h) return;
+    var ratio = w / h;
+    var profile;
+    if(ratio >= 1.28 && w >= 700) profile = (ratio >= 1.72 && w >= 1100) ? "wide-landscape" : "compact-landscape";
+    else if(ratio <= .84) profile = "portrait";
+    else profile = "square";
+    root.dataset.screenProfile = profile;
+    root.dataset.screenOrientation = ratio >= 1 ? "landscape" : "portrait";
+    root.style.setProperty("--viewport-width", w + "px");
+    root.style.setProperty("--viewport-height", h + "px");
+  }
+  function scheduleMeasure(){
+    if(frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function(){frame=0;measureScreen();});
+  }
+  measureScreen();
+  window.addEventListener("resize",scheduleMeasure,{passive:true});
+  window.addEventListener("orientationchange",function(){setTimeout(scheduleMeasure,80);},{passive:true});
+  if(window.visualViewport) window.visualViewport.addEventListener("resize",scheduleMeasure,{passive:true});
+  if(window.matchMedia){
+    var query=window.matchMedia("(orientation: portrait)");
+    if(query.addEventListener) query.addEventListener("change",scheduleMeasure);
+    else if(query.addListener) query.addListener(scheduleMeasure);
+  }
+})();
 (function(){
   var KEY_V1 = "scriptbook:v1";
   var KEY_V2 = "scriptbook:v2";
