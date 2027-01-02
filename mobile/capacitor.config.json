@@ -2,6 +2,9 @@
   "appId": "com.scriptbook.app",
   "appName": "Script Book",
   "webDir": "www",
+  "android": {
+    "path": "../android"
+  },
   "backgroundColor": "#0e151c",
   "plugins": {
     "SystemBars": {
