@@ -834,6 +834,11 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
         </aside>
 
         <section class="right" id="page">
+          <div id="emptySections" hidden style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-height:420px">
+            <h2 style="margin:0;color:#343957;font-size:1.35rem">Start with a blank page</h2>
+            <p style="margin:0;color:#777d98">No sections have been added to this video yet.</p>
+            <button class="btn solid" type="button" id="addFirstSection">+ Add your first section</button>
+          </div>
           <div class="head" id="sechead">
             <input class="name" id="name" aria-label="Section name">
             <span class="stat" id="stat"></span>
@@ -922,7 +927,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     password.autocomplete=mode==="signup"?"new-password":mode==="update"?"new-password":"current-password";
     password.value="";status(mode==="update"?"Enter your new password.":"Secure account access powered by Supabase.");
   }
-  function defaultWorkspace(){return {current:0,projects:[{title:"",plan:"",active:0,sections:["Hook","Intro","Main point 1","Main point 2","Story or example","Call to action","Outro"].map(function(name){return {name:name,screen:"",say:"",showScreen:true};}),assets:[]}]};}
+  function defaultWorkspace(){return {current:0,projects:[{title:"",videoType:"long",plan:"",active:0,sections:[],assets:[]}]};}
   async function connectUser(user){
     if(!user) return;
     activeUser=user;status("Connecting your private workspace…");
@@ -1052,15 +1057,13 @@ window.addEventListener("scriptbook:authenticated", function(){
   var KEY_V1 = "scriptbook:v1";
   var KEY_V2 = "scriptbook:v2";
   var KEY_AUTODL = "scriptbook:autoDlImport";
-  var defaults = ["Hook", "Intro", "Main point 1", "Main point 2", "Story or example", "Call to action", "Outro"];
-
   function fresh(){
     return {
       title: "",
       videoType: "long",
       plan: "",
       active: 0,
-      sections: defaults.map(function(n){ return {name: n, screen: "", say: "", showScreen: true}; }),
+      sections: [],
       assets: []
     };
   }
@@ -1263,13 +1266,21 @@ window.addEventListener("scriptbook:authenticated", function(){
     $("stat").textContent = w + " words, " + mins(w);
   }
   function renderPage(flip){
+    var hasSection = state.sections.length > 0;
+    $("sechead").hidden = !hasSection;
+    $("seccols").hidden = !hasSection;
+    $("secnav").hidden = !hasSection;
+    $("emptySections").hidden = hasSection;
+    if(!hasSection){ $("name").value = ""; $("screen").value = ""; $("say").value = ""; $("stat").textContent = ""; $("screenCol").hidden = true; $("total").innerHTML = "No sections yet. Add your first section to start writing."; return; }
     var s = state.sections[state.active];
     if(s.showScreen === undefined) s.showScreen = true;
     $("name").value = s.name;
     $("screen").value = s.screen;
     $("say").value = s.say;
-    var show = s.showScreen !== false;
+    var isVideoIdea = String(s.name || "").trim().toLowerCase() === "video idea";
+    var show = !isVideoIdea && s.showScreen !== false;
     $("screenCol").hidden = !show;
+    $("toggleScreen").hidden = isVideoIdea;
     $("seccols").classList.toggle("no-screen", !show);
     $("toggleScreen").textContent = show ? "Remove On screen" : "+ Add On screen";
     $("prev").disabled = state.active === 0;
@@ -1283,7 +1294,7 @@ window.addEventListener("scriptbook:authenticated", function(){
     }
   }
   function go(i, flip){
-    state.active = Math.max(0, Math.min(state.sections.length - 1, i));
+    state.active = state.sections.length ? Math.max(0, Math.min(state.sections.length - 1, i)) : 0;
     renderToc();
     renderPage(flip !== false);
     save();
@@ -1373,7 +1384,9 @@ window.addEventListener("scriptbook:authenticated", function(){
 
   // Section editor controls
   $("name").addEventListener("input", function(e){
+    if(!state.sections[state.active]) return;
     state.sections[state.active].name = e.target.value;
+    renderPage(false);
     renderToc();
     save();
     scheduleHistory();
@@ -1392,6 +1405,7 @@ window.addEventListener("scriptbook:authenticated", function(){
   });
   $("toggleScreen").onclick = function(){
     var s = state.sections[state.active];
+    if(!s || String(s.name || "").trim().toLowerCase() === "video idea") return;
     s.showScreen = s.showScreen === false ? true : false;
     renderPage(false);
     save();
@@ -1404,8 +1418,9 @@ window.addEventListener("scriptbook:authenticated", function(){
   });
   $("prev").onclick = function(){ go(state.active - 1); };
   $("next").onclick = function(){ go(state.active + 1); };
+  $("addFirstSection").onclick = function(){ $("add").click(); };
   $("add").onclick = function(){
-    state.sections.push({name: "New section", screen: "", say: "", showScreen: true});
+    state.sections.push({name: "", screen: "", say: "", showScreen: true});
     go(state.sections.length - 1);
     pushHistory();
     $("name").focus();
@@ -1413,7 +1428,7 @@ window.addEventListener("scriptbook:authenticated", function(){
   };
   var armed = false;
   $("del").onclick = function(){
-    if(state.sections.length === 1){ say("A script needs at least one section."); return; }
+    if(!state.sections.length) return;
     if(!armed){
       armed = true;
       $("del").textContent = "Click again to delete";
@@ -1997,8 +2012,7 @@ window.addEventListener("scriptbook:authenticated", function(){
         s = s || {};
         return {name: String(s.name || ""), screen: String(s.screen || ""), say: String(s.say || ""), showScreen: s.showScreen !== false};
       }) : [];
-      if(!secs.length) secs = defaults.map(function(n){ return {name: n, screen: "", say: "", showScreen: true}; });
-      var assets = Array.isArray(p.assets) ? p.assets.filter(function(a){ return a && a.id && a.name; }).map(function(a){
+       var assets = Array.isArray(p.assets) ? p.assets.filter(function(a){ return a && a.id && a.name; }).map(function(a){
         return {
           id: String(a.id),
           type: (a.type === "audio" || a.type === "photo") ? a.type : "video",
@@ -2031,9 +2045,7 @@ window.addEventListener("scriptbook:authenticated", function(){
   }
 
   function isPristine(p){
-    return !p.title && !p.plan && !(p.assets && p.assets.length) && p.sections.length === defaults.length && p.sections.every(function(s, i){
-      return s.name === defaults[i] && !s.screen && !s.say && s.showScreen !== false;
-    });
+    return !p.title && !p.plan && !(p.assets && p.assets.length) && p.sections.length === 0;
   }
 
   function showImportModal(projCount, restoredAssets){
