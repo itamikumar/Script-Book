@@ -827,13 +827,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
           <option value="long">Long videos</option>
         </select>
       </div>
-      <div class="project-picker" id="projectPicker">
-        <button class="project-picker-trigger" id="projectPickerTrigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-          <span id="projectPickerLabel">Loading videos…</span><span class="project-picker-chevron" aria-hidden="true">⌄</span>
-        </button>
-        <div class="project-picker-menu" id="projectPickerMenu" role="listbox" aria-label="Your videos" hidden></div>
-        <select id="proj" aria-label="Choose a project" hidden></select>
-      </div>
+      <select id="proj" aria-label="Choose a project"></select>
       <p id="filterEmpty" hidden>No videos in this category yet. Create a new project to add one.</p>
       <button class="btn" id="newp" type="button">New project</button>
       <button class="btn" id="delp" type="button">Delete project</button>
@@ -1045,7 +1039,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     document.getElementById("sbAccountEmail").textContent=user.email||"Signed in";
     document.getElementById("sbAccount").hidden=false;
     gate.hidden=true;shell.hidden=false;
-    if(!started){started=true;window.__scriptBookAuthenticated=true;window.dispatchEvent(new Event("scriptbook:authenticated"));setTimeout(function(){try{var w=JSON.parse(localStorage.getItem(KEY)||"null");if(w)window.__scriptBookCloudSave(w);}catch(e){}},1200);}
+    if(!started){started=true;window.dispatchEvent(new Event("scriptbook:authenticated"));setTimeout(function(){try{var w=JSON.parse(localStorage.getItem(KEY)||"null");if(w)window.__scriptBookCloudSave(w);}catch(e){}},1200);}
   }
   form.addEventListener("submit",async function(e){
     e.preventDefault();submit.disabled=true;
@@ -1382,60 +1376,22 @@ window.addEventListener("scriptbook:authenticated", function(){
     save();
   }
   function renderProj(){
-    if(!store || !Array.isArray(store.projects)) store = {current:0,projects:[]};
-    // Discard malformed records and guarantee that a project always has a usable label.
-    store.projects = store.projects.filter(function(p){ return p && typeof p === "object" && !Array.isArray(p); });
-    if(!store.projects.length) store.projects.push(fresh());
-    if(!Number.isInteger(Number(store.current)) || Number(store.current) < 0 || Number(store.current) >= store.projects.length) store.current = 0;
-    var select = $("proj"), filterControl = $("typeFilter");
-    var filter = filterControl.value;
-    if(filter !== "all" && filter !== "short" && filter !== "long"){ filter = "all"; filterControl.value = "all"; }
-    var matches = [], menu = $("projectPickerMenu"), trigger = $("projectPickerTrigger");
-    select.textContent = "";
-    menu.textContent = "";
+    var h = "", filter = $("typeFilter").value, matches = [];
     store.projects.forEach(function(p, i){
-      p.videoType = p.videoType === "short" ? "short" : "long";
-      if(filter === "all" || p.videoType === filter) matches.push(i);
+      var type = p.videoType === "short" ? "short" : "long";
+      if(filter === "all" || type === filter) matches.push(i);
     });
-    if(matches.length && matches.indexOf(Number(store.current)) < 0){
+    if(matches.length && matches.indexOf(store.current) < 0){
       store.current = matches[0];
       state = store.projects[store.current];
       if(!Array.isArray(state.assets)) state.assets = [];
     }
-    if(!matches.length){
-      var emptyOption = document.createElement("option");
-      emptyOption.value = "";
-      emptyOption.text = "No saved videos";
-      select.add(emptyOption);
-      $("projectPickerLabel").textContent = "No saved videos";
-      var empty = document.createElement("div");
-      empty.className = "project-picker-empty";
-      empty.textContent = "No videos in this category. Create a new project to get started.";
-      menu.appendChild(empty);
-      trigger.disabled = true;
-    }else{
-      matches.forEach(function(i){
-        var p = store.projects[i];
-        var label = String(p.title || "").trim() || ("Untitled video " + (i + 1));
-        var option = document.createElement("option");
-        option.value = String(i);
-        option.text = label;
-        option.label = label;
-        select.add(option);
-        var item = document.createElement("button");
-        item.type = "button";
-        item.className = "project-picker-option";
-        item.setAttribute("role","option");
-        item.setAttribute("aria-selected",String(i === Number(store.current)));
-        item.dataset.projectIndex = String(i);
-        item.textContent = label;
-        menu.appendChild(item);
-      });
-      select.value = String(store.current);
-      var current = store.projects[store.current];
-      $("projectPickerLabel").textContent = String(current.title || "").trim() || ("Untitled video " + (Number(store.current) + 1));
-      trigger.disabled = false;
-    }
+    matches.forEach(function(i){
+      var p = store.projects[i];
+      h += '<option value="' + i + '"' + (i === store.current ? ' selected' : '') + '>' + esc(p.title || "Untitled video") + '</option>';
+    });
+    $("proj").innerHTML = h;
+    $("proj").disabled = !matches.length;
     $("filterEmpty").hidden = matches.length > 0;
     $("stage").hidden = !matches.length;
     $("projectType").disabled = !matches.length;
@@ -1443,7 +1399,6 @@ window.addEventListener("scriptbook:authenticated", function(){
       $("title").value = state.title || "";
       $("projectType").value = state.videoType === "short" ? "short" : "long";
     }
-    save();
   }
   function openProj(i){
     syncVisiblePage();
@@ -1462,29 +1417,10 @@ window.addEventListener("scriptbook:authenticated", function(){
     state.title = e.target.value;
     save();
     scheduleHistory();
-    renderProj();
+    var o = $("proj").options[store.current];
+    if(o) o.textContent = state.title || "Untitled video";
   });
-  $("projectPickerTrigger").addEventListener("click", function(){
-    if(this.disabled) return;
-    var menu = $("projectPickerMenu"), opening = menu.hidden;
-    menu.hidden = !opening;
-    this.setAttribute("aria-expanded",String(opening));
-  });
-  $("projectPickerMenu").addEventListener("click", function(e){
-    var item = e.target.closest("button[data-project-index]");
-    if(!item) return;
-    var index = Number(item.dataset.projectIndex);
-    $("projectPickerMenu").hidden = true;
-    $("projectPickerTrigger").setAttribute("aria-expanded","false");
-    if(Number.isInteger(index) && index >= 0 && index < store.projects.length) openProj(index);
-  });
-  document.addEventListener("click", function(e){
-    var picker = $("projectPicker");
-    if(picker && !picker.contains(e.target)){
-      $("projectPickerMenu").hidden = true;
-      $("projectPickerTrigger").setAttribute("aria-expanded","false");
-    }
-  });
+  $("proj").onchange = function(e){ openProj(+e.target.value); };
   $("proj").onchange = function(e){ openProj(+e.target.value); };
   $("typeFilter").onchange = function(){
     var filter = this.value;
@@ -2414,7 +2350,6 @@ window.addEventListener("scriptbook:authenticated", function(){
   updateUndoBtns();
 })();
 });
-if(window.__scriptBookAuthenticated){window.dispatchEvent(new Event("scriptbook:authenticated"));}
 </script>
 
 </body>
