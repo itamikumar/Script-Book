@@ -2080,46 +2080,6 @@ window.addEventListener("scriptbook:authenticated", function(){
 }
 
 </style></head><body>' + b + cmt(list) + '\n
-<script>
-(function(){
-  var shell=document.getElementById("sbAppShell");
-  if(!shell) return;
-  var menu=shell.querySelector(".projs");
-  var sectionPanel=shell.querySelector(".book > .left");
-  var toggle=document.getElementById("appMenuToggle");
-  var backdrop=document.getElementById("appMenuBackdrop");
-  if(!menu||!sectionPanel||!toggle||!backdrop) return;
-  // Keep section navigation in the workspace. Move only secondary actions
-  // into the drawer so the editor remains the main screen.
-  ["total","savedAt","saveBtn","copy"].forEach(function(id){
-    var control=document.getElementById(id);
-    if(control) menu.appendChild(control);
-  });
-  function closeMenu(){
-    menu.classList.remove("app-menu-open");
-    backdrop.hidden=true;
-    toggle.setAttribute("aria-expanded","false");
-    toggle.setAttribute("aria-label","Open app menu");
-  }
-  function openMenu(){
-    menu.classList.add("app-menu-open");
-    backdrop.hidden=false;
-    toggle.setAttribute("aria-expanded","true");
-    toggle.setAttribute("aria-label","Close app menu");
-  }
-  toggle.addEventListener("click",function(){
-    if(menu.classList.contains("app-menu-open")) closeMenu(); else openMenu();
-  });
-  backdrop.addEventListener("click",closeMenu);
-  menu.addEventListener("click",function(e){
-    var action=e.target.closest("#newp,#delp,#imp,#add,#addFirstSection,#saveBtn,#copy,#undoBtn,#redoBtn,.expmenu button[data-f]");
-    if(action) closeMenu();
-  });
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape" && menu.classList.contains("app-menu-open")) closeMenu();
-  });
-})();
-</script>
 
 </body></html>\n';
   }
@@ -2470,6 +2430,46 @@ window.addEventListener("scriptbook:authenticated", function(){
   updateUndoBtns();
 })();
 });
+</script>
+<script>
+(function(){
+  var shell=document.getElementById("sbAppShell");
+  if(!shell) return;
+  var menu=shell.querySelector(".projs");
+  var sectionPanel=shell.querySelector(".book > .left");
+  var toggle=document.getElementById("appMenuToggle");
+  var backdrop=document.getElementById("appMenuBackdrop");
+  if(!menu||!sectionPanel||!toggle||!backdrop) return;
+  // Keep section navigation in the workspace. Move only secondary actions
+  // into the drawer so the editor remains the main screen.
+  ["total","savedAt","saveBtn","copy"].forEach(function(id){
+    var control=document.getElementById(id);
+    if(control) menu.appendChild(control);
+  });
+  function closeMenu(){
+    menu.classList.remove("app-menu-open");
+    backdrop.hidden=true;
+    toggle.setAttribute("aria-expanded","false");
+    toggle.setAttribute("aria-label","Open app menu");
+  }
+  function openMenu(){
+    menu.classList.add("app-menu-open");
+    backdrop.hidden=false;
+    toggle.setAttribute("aria-expanded","true");
+    toggle.setAttribute("aria-label","Close app menu");
+  }
+  toggle.addEventListener("click",function(){
+    if(menu.classList.contains("app-menu-open")) closeMenu(); else openMenu();
+  });
+  backdrop.addEventListener("click",closeMenu);
+  menu.addEventListener("click",function(e){
+    var action=e.target.closest("#newp,#delp,#imp,#add,#addFirstSection,#saveBtn,#copy,#undoBtn,#redoBtn,.expmenu button[data-f]");
+    if(action) closeMenu();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && menu.classList.contains("app-menu-open")) closeMenu();
+  });
+})();
 </script>
 </body>
 </html>
