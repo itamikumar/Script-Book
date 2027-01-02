@@ -56,9 +56,17 @@ header{height:68px;padding:0 20px;display:flex;align-items:center;gap:12px;borde
 <div id="toast" class="toast hidden"></div>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { Preferences } from 'https://esm.sh/@capacitor/preferences@8.0.3';
+import { App } from 'https://esm.sh/@capacitor/app@8.0.3';
+import { Network } from 'https://esm.sh/@capacitor/network@8.0.3';
 const SUPABASE_URL='https://rnwpjeflzoppnlosuoxj.supabase.co';
 const SUPABASE_KEY='sb_publishable_ZlIeFuPDTscHUqm8dZMbhQ_sGx5VbCU';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const authStorage={
+ async getItem(key){try{const r=await Preferences.get({key});if(r.value!==null)return r.value}catch(e){}return localStorage.getItem(key)},
+ async setItem(key,value){try{await Preferences.set({key,value})}catch(e){}localStorage.setItem(key,value)},
+ async removeItem(key){try{await Preferences.remove({key})}catch(e){}localStorage.removeItem(key)}
+};
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:10}}});
 const $=id=>document.getElementById(id);
 let user=null,workspace={current:0,projects:[]},activeTab='sections',channel=null,saveTimer=null,remoteApplying=false,dragFrom=-1;
 const fresh=()=>({title:'',plan:'',active:-1,sections:[]});
@@ -106,6 +114,8 @@ $('startScript').onclick=()=>go(current().sections.length?0:-1);$('prevSection')
 $('copyScript').onclick=copyScript;$('navCopy').onclick=copyScript;$('exportJson').onclick=exportBackup;
 $('navPlan').onclick=()=>go(-1);$('navSections').onclick=()=>go(current().sections.length?0:-1);
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!user){user=session.user;setTimeout(()=>enterApp(),0)}});
+App.addListener('appStateChange',({isActive})=>{if(isActive){supabase.auth.startAutoRefresh();if(user)loadWorkspace()}else{supabase.auth.stopAutoRefresh()}});
+Network.addListener('networkStatusChange',({connected})=>{if(connected&&user)saveRemote()});
 const {data:{session}}=await supabase.auth.getSession();if(session?.user){user=session.user;await enterApp()}
 </script>
 </body></html>
