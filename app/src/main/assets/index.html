@@ -912,12 +912,10 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
   var SUPABASE_KEY="sb_publishable_ZlIeFuPDTscHUqm8dZMbhQ_sGx5VbCU";
   var SITE_URL="https://itamikumar.github.io/Script-Book/";
   var KEY="scriptbook:v2", OWNER_KEY="scriptbook:cloud-owner";
-  var client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  window.__scriptBookSupabase=client;
   var gate=document.getElementById("sbAuthGate"), shell=document.getElementById("sbAppShell");
   var form=document.getElementById("sbAuthForm"), email=document.getElementById("sbAuthEmail"), password=document.getElementById("sbAuthPassword");
   var submit=document.getElementById("sbAuthSubmit"), message=document.getElementById("sbAuthMessage");
-  var mode="signin", activeUser=null, started=false, recovery=false, syncTimer=null, syncQueue=Promise.resolve();
+  var mode="signin", activeUser=null, started=false, recovery=false, syncTimer=null, syncQueue=Promise.resolve(), client=null;
   function status(t,isError){message.textContent=t;message.classList.toggle("error",!!isError);}
   function showGate(next){
     mode=next||"signin";gate.hidden=false;shell.hidden=true;
@@ -928,6 +926,20 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     document.getElementById("sbAuthForgot").hidden=mode!=="signin";
     password.autocomplete=mode==="signup"?"new-password":mode==="update"?"new-password":"current-password";
     password.value="";status(mode==="update"?"Enter your new password.":"Secure account access powered by Supabase.");
+  }
+  // Never leave both the login gate and app shell hidden if the remote SDK fails.
+  if(!window.supabase || !window.supabase.createClient){
+    showGate("signin");
+    status("Secure sign-in could not load. Check your internet connection, then refresh.",true);
+    return;
+  }
+  try{
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    window.__scriptBookSupabase=client;
+  }catch(initError){
+    showGate("signin");
+    status(initError.message||"Secure sign-in could not start. Please refresh.",true);
+    return;
   }
   function defaultWorkspace(){return {current:0,projects:[{title:"",videoType:"long",plan:"",active:0,sections:[],assets:[]}]};}
   async function connectUser(user){
@@ -1015,7 +1027,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     // Keep the login form hidden while checking the persisted Supabase session.
     // Only show it after confirming that no valid session exists.
     var s=await client.auth.getSession();
-    if(s.error){status(s.error.message,true);return;}
+    if(s.error){showGate("signin");status(s.error.message||"Could not check your saved session. Please sign in again.",true);return;}
     if(s.data.session){if(recovery)showGate("update");else await connectUser(s.data.session.user);}
   })().catch(function(e){showGate("signin");status(e.message||"Unable to start secure sign-in.",true);});
 })();
