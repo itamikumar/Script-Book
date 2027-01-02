@@ -1376,22 +1376,37 @@ window.addEventListener("scriptbook:authenticated", function(){
     save();
   }
   function renderProj(){
-    var h = "", filter = $("typeFilter").value, matches = [];
+    // Rebuild the Android/Web project selector with native option nodes.
+    // This avoids blank labels in WebView when an HTML string is injected.
+    if(!store || !Array.isArray(store.projects)) store = {current:0,projects:[]};
+    var select = $("proj"), filter = $("typeFilter").value, matches = [];
+    select.textContent = "";
     store.projects.forEach(function(p, i){
+      if(!p || typeof p !== "object") return;
       var type = p.videoType === "short" ? "short" : "long";
       if(filter === "all" || type === filter) matches.push(i);
     });
-    if(matches.length && matches.indexOf(store.current) < 0){
+    if(matches.length && matches.indexOf(Number(store.current)) < 0){
       store.current = matches[0];
       state = store.projects[store.current];
       if(!Array.isArray(state.assets)) state.assets = [];
     }
-    matches.forEach(function(i){
-      var p = store.projects[i];
-      h += '<option value="' + i + '"' + (i === store.current ? ' selected' : '') + '>' + esc(p.title || "Untitled video") + '</option>';
-    });
-    $("proj").innerHTML = h;
-    $("proj").disabled = !matches.length;
+    if(!matches.length){
+      var emptyOption = document.createElement("option");
+      emptyOption.value = "";
+      emptyOption.textContent = "No videos in this category";
+      select.appendChild(emptyOption);
+    }else{
+      matches.forEach(function(i){
+        var p = store.projects[i], option = document.createElement("option");
+        option.value = String(i);
+        var label = String(p.title || "").trim();
+        option.textContent = label || ("Untitled video " + (i + 1));
+        option.selected = i === Number(store.current);
+        select.appendChild(option);
+      });
+    }
+    select.disabled = matches.length === 0;
     $("filterEmpty").hidden = matches.length > 0;
     $("stage").hidden = !matches.length;
     $("projectType").disabled = !matches.length;
