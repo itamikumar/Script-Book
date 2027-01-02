@@ -27,11 +27,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install mobile app dependencies
-        working-directory: mobile
+      - name: Install app dependencies
         run: npm install
       - name: Sync Capacitor Android project
-        working-directory: mobile
         run: npx cap sync android
       - name: Build debug APK
         working-directory: android
