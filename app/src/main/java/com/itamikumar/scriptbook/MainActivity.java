@@ -16,10 +16,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
 public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final String APP_ORIGIN = "https://appassets.androidplatform.net/assets/";
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -29,19 +34,18 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
+        settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(false);
+        settings.setSupportZoom(false);
         CookieManager.getInstance().setAcceptCookie(true);
-
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())) {
                     if ("appassets.androidplatform.net".equals(uri.getHost())) return false;
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-                    catch (Exception ignored) {}
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
                     return true;
                 }
                 return false;
@@ -51,8 +55,7 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
-                Intent intent = params.createIntent();
-                try { startActivityForResult(intent, FILE_CHOOSER_REQUEST); }
+                try { startActivityForResult(params.createIntent(), FILE_CHOOSER_REQUEST); }
                 catch (Exception e) { filePathCallback = null; Toast.makeText(MainActivity.this, "Unable to open file picker", Toast.LENGTH_SHORT).show(); return false; }
                 return true;
             }
@@ -70,7 +73,16 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Download started", Toast.LENGTH_SHORT).show();
             } catch (Exception e) { Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show(); }
         });
-        webView.loadUrl("file:///android_asset/index.html");
+        try (InputStream input = getAssets().open("index.html");
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            String page = new String(output.toByteArray(), StandardCharsets.UTF_8);
+            webView.loadDataWithBaseURL(APP_ORIGIN, page, "text/html", "UTF-8", APP_ORIGIN + "index.html");
+        } catch (Exception e) {
+            Toast.makeText(this, "Unable to open Script Book: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -81,12 +93,9 @@ public class MainActivity extends Activity {
             filePathCallback = null;
         }
     }
-
     @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed();
     }
-
     @Override protected void onDestroy() {
         if (filePathCallback != null) filePathCallback.onReceiveValue(null);
         if (webView != null) webView.destroy();
