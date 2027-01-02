@@ -1,0 +1,13 @@
+{
+  "appId": "com.scriptbook.app",
+  "appName": "Script Book",
+  "webDir": "www",
+  "backgroundColor": "#0e151c",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
