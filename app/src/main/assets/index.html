@@ -1027,7 +1027,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     document.getElementById("sbAccountEmail").textContent=user.email||"Signed in";
     document.getElementById("sbAccount").hidden=false;
     gate.hidden=true;shell.hidden=false;
-    if(!started){started=true;window.dispatchEvent(new Event("scriptbook:authenticated"));setTimeout(function(){try{var w=JSON.parse(localStorage.getItem(KEY)||"null");if(w)window.__scriptBookCloudSave(w);}catch(e){}},1200);}
+    if(!started){started=true;window.__scriptBookAuthenticated=true;window.dispatchEvent(new Event("scriptbook:authenticated"));setTimeout(function(){try{var w=JSON.parse(localStorage.getItem(KEY)||"null");if(w)window.__scriptBookCloudSave(w);}catch(e){}},1200);}
   }
   form.addEventListener("submit",async function(e){
     e.preventDefault();submit.disabled=true;
@@ -1394,6 +1394,7 @@ window.addEventListener("scriptbook:authenticated", function(){
         select.appendChild(option);
       });
     }
+    if(matches.length) select.value = String(store.current);
     select.disabled = matches.length === 0;
     $("filterEmpty").hidden = matches.length > 0;
     $("stage").hidden = !matches.length;
@@ -2338,6 +2339,7 @@ window.addEventListener("scriptbook:authenticated", function(){
   updateUndoBtns();
 })();
 });
+if(window.__scriptBookAuthenticated){window.dispatchEvent(new Event("scriptbook:authenticated"));}
 </script>
 
 </body>
