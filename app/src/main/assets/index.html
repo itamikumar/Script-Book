@@ -730,25 +730,22 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
 @media(max-width:600px){.sb-auth-card{padding:26px 22px}.sb-auth-card h1{font-size:1.55rem}#sbAccountEmail{max-width:105px}#sbSyncState{display:none}}
 
 
-/* ===== Android app: writing-first workspace ===== */
+/* Android app: restore the always-visible project panel. */
 #sbAppShell .wrap{max-width:none;width:100%;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
-#sbAppShell .layout{display:block}
+#sbAppShell .layout{display:grid;grid-template-columns:1fr;gap:12px}
+#sbAppShell .projs{display:grid;position:relative;top:auto;left:auto;bottom:auto;width:100%;max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:9px;padding:14px}
+#sbAppShell .projs h2,#sbAppShell .projs .auto-dl-opt,#sbAppShell .projs .expmenu{grid-column:1/-1}
+#sbAppShell .projs .iorow{grid-column:span 2}
 #sbAppShell .stage{width:100%;min-width:0}
 #sbAppShell .top{gap:10px;margin-bottom:12px}
-#sbAppShell #appMenuToggle{width:44px;height:44px;flex:0 0 44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:13px;font-size:1.35rem;line-height:1;background:rgba(255,255,255,.9);border:1px solid rgba(67,72,130,.15);box-shadow:0 4px 14px rgba(38,43,92,.08)}
 #sbAppShell .top #title{font-size:clamp(1.15rem,4.8vw,1.65rem);padding:7px 5px}
 #sbAppShell .title-type-select{min-width:94px;max-width:108px}
-#sbAppShell .book{display:flex;flex-direction:column;gap:0;min-height:calc(100dvh - 100px);overflow:visible}
-#sbAppShell .book>.left{order:0;display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;width:100%;padding:9px 10px;border:0;border-bottom:1px solid rgba(67,72,130,.12);border-radius:16px 16px 0 0;background:rgba(255,255,255,.48)}
-#sbAppShell .book>.left h2{flex:0 0 auto;font-size:.7rem;letter-spacing:.05em}
-#sbAppShell .book>.left .toc{display:flex;flex:1;flex-direction:row;gap:5px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:2px 0}
-#sbAppShell .book>.left .toc li{flex:0 0 auto;max-width:150px}
-#sbAppShell .book>.left .toc button{width:auto;max-width:150px;white-space:nowrap;padding:8px 10px;border-radius:9px;font-size:.78rem}
-#sbAppShell .book>.left #add{flex:0 0 auto;width:auto;white-space:nowrap;padding:8px 10px;font-size:.78rem}
-#sbAppShell .book>.left #total,#sbAppShell .book>.left #savedAt,#sbAppShell .book>.left #saveBtn,#sbAppShell .book>.left #copy{display:none!important}
-#sbAppShell .book>.right{order:1;flex:1;min-height:calc(100dvh - 165px);border-radius:0 0 16px 16px;padding:clamp(13px,3vw,24px);gap:12px}
-#sbAppShell .book>.right .head{gap:8px}
-#sbAppShell .book>.right .name{font-size:clamp(1.3rem,5vw,1.8rem)}
+#sbAppShell .book{display:grid;grid-template-columns:minmax(0,1fr);min-height:calc(100dvh - 100px);overflow:visible}
+#sbAppShell .book>.left{display:flex;flex-direction:column;gap:9px;min-width:0;width:100%;padding:12px;border-right:0;border-bottom:1px solid rgba(67,72,130,.12);border-radius:16px 16px 0 0}
+#sbAppShell .book>.left .toc{display:flex;flex-direction:row;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:2px 1px 7px}
+#sbAppShell .book>.left .toc li{flex:0 0 auto;max-width:160px}
+#sbAppShell .book>.left .toc button{width:auto;max-width:160px;white-space:nowrap;padding:9px 12px 9px 30px}
+#sbAppShell .book>.right{flex:1;min-height:calc(100dvh - 360px);border-radius:0 0 16px 16px;padding:clamp(13px,3vw,24px);gap:12px}
 #sbAppShell .book>.right .cols{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
 #sbAppShell .book>.right .col{min-height:0}
 #sbAppShell .book>.right .col:first-child textarea{min-height:clamp(105px,18dvh,180px);height:18dvh;flex:0 0 auto}
@@ -756,21 +753,17 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
 #sbAppShell .book>.right .cols.no-screen{display:flex;flex:1;min-height:0}
 #sbAppShell .book>.right .cols.no-screen>.col{flex:1;min-height:0}
 #sbAppShell .book>.right .cols.no-screen textarea{flex:1;min-height:clamp(390px,62dvh,760px);height:100%}
-#sbAppShell .projs{display:none;position:fixed;z-index:102;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:8px;width:min(360px,calc(100vw - 32px));max-height:none;overflow-y:auto;overscroll-behavior:contain;border-radius:18px;padding:18px;box-shadow:0 24px 70px rgba(14,22,48,.28)}
-#sbAppShell .projs.app-menu-open{display:flex}
-#sbAppShell .app-menu-backdrop{position:fixed;inset:0;z-index:101;background:rgba(15,22,42,.42);backdrop-filter:blur(3px)}
-#sbAppShell .app-menu-backdrop[hidden]{display:none}
-#sbAppShell .projs .left{display:flex;flex-direction:column;gap:12px;margin-top:6px;padding:16px 0 2px;border:0;border-top:1px solid rgba(67,72,130,.12);border-radius:0;background:transparent}
-#sbAppShell .projs .left h2{margin:0}
-#sbAppShell .projs .left .toc{max-height:34dvh;overflow-y:auto}
-#sbAppShell .projs .left .total{margin-top:0}
-#sbAppShell .projs .left .btn{width:100%}
-#sbAppShell .projs .left .iorow .btn{width:auto}
 @media(min-width:700px){
-#sbAppShell .book{min-height:calc(100dvh - 120px)}
-#sbAppShell .book>.left{padding:12px 16px}
-#sbAppShell .book>.left .toc{flex-wrap:wrap;overflow:visible}
-#sbAppShell .book>.right{min-height:calc(100dvh - 180px);padding:24px 28px}
+#sbAppShell .layout{grid-template-columns:minmax(250px,310px) minmax(0,1fr);align-items:start;gap:16px}
+#sbAppShell .projs{position:sticky;top:12px;display:flex;flex-direction:column;align-items:stretch;grid-template-columns:none;max-height:calc(100dvh - 24px);overflow-y:auto}
+#sbAppShell .projs h2,#sbAppShell .projs .auto-dl-opt,#sbAppShell .projs .expmenu{grid-column:auto}
+#sbAppShell .projs .iorow{grid-column:auto}
+#sbAppShell .book{grid-template-columns:minmax(170px,24%) minmax(0,1fr);min-height:calc(100dvh - 110px)}
+#sbAppShell .book>.left{border-right:1px solid rgba(67,72,130,.12);border-bottom:0;border-radius:16px 0 0 16px;padding:16px 12px}
+#sbAppShell .book>.left .toc{display:flex;flex-direction:column;overflow:visible}
+#sbAppShell .book>.left .toc li{max-width:none}
+#sbAppShell .book>.left .toc button{width:100%;max-width:none;white-space:normal}
+#sbAppShell .book>.right{min-height:calc(100dvh - 150px);border-radius:0 16px 16px 0;padding:20px}
 #sbAppShell .book>.right .cols{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.7fr);align-items:stretch}
 #sbAppShell .book>.right .col:first-child textarea{height:auto;min-height:48dvh}
 #sbAppShell .book>.right .col:last-child textarea{min-height:58dvh}
@@ -779,13 +772,10 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
 }
 @media(max-width:420px){
 #sbAppShell .wrap{padding-left:8px;padding-right:8px}
-#sbAppShell .top{gap:7px}
-#sbAppShell #appMenuToggle{width:40px;height:40px;flex-basis:40px}
+#sbAppShell .projs{padding:11px;gap:7px}
+#sbAppShell .projs h2{font-size:.75rem}
+#sbAppShell .projs .btn{font-size:.8rem;padding:8px 7px}
 #sbAppShell .title-type-select{min-width:82px;max-width:94px;font-size:.68rem}
-#sbAppShell .book>.left{gap:6px;padding:8px 7px}
-#sbAppShell .book>.left h2{font-size:.62rem}
-#sbAppShell .book>.left .toc button{padding:7px 8px;font-size:.72rem}
-#sbAppShell .book>.left #add{padding:7px 8px;font-size:.7rem}
 #sbAppShell .book>.right{padding:12px 10px}
 #sbAppShell .book>.right .head .btn{font-size:.72rem;padding:7px 8px}
 }
@@ -813,7 +803,6 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
   </div>
 </div>
 <div class="wrap" id="sbAppShell" hidden>
-  <div class="app-menu-backdrop" id="appMenuBackdrop" hidden></div>
   <div class="layout">
     <!-- Left sticky glass sidebar -->
     <aside class="projs">
@@ -873,7 +862,6 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     <!-- Main Stage -->
     <div class="stage" id="stage">
       <div class="top">
-        <button class="btn" id="appMenuToggle" type="button" aria-label="Open app menu" aria-expanded="false" title="Menu">☰</button>
         <span class="rec" aria-hidden="true"></span>
         <input id="title" aria-label="Video title" placeholder="Name your video">
         <select id="projectType" class="title-type-select" aria-label="Current video type" title="Current video type">
@@ -2351,45 +2339,6 @@ window.addEventListener("scriptbook:authenticated", function(){
 })();
 });
 </script>
-<script>
-(function(){
-  var shell=document.getElementById("sbAppShell");
-  if(!shell) return;
-  var menu=shell.querySelector(".projs");
-  var sectionPanel=shell.querySelector(".book > .left");
-  var toggle=document.getElementById("appMenuToggle");
-  var backdrop=document.getElementById("appMenuBackdrop");
-  if(!menu||!sectionPanel||!toggle||!backdrop) return;
-  // Keep section navigation in the workspace. Move only secondary actions
-  // into the drawer so the editor remains the main screen.
-  ["total","savedAt","saveBtn","copy"].forEach(function(id){
-    var control=document.getElementById(id);
-    if(control) menu.appendChild(control);
-  });
-  function closeMenu(){
-    menu.classList.remove("app-menu-open");
-    backdrop.hidden=true;
-    toggle.setAttribute("aria-expanded","false");
-    toggle.setAttribute("aria-label","Open app menu");
-  }
-  function openMenu(){
-    menu.classList.add("app-menu-open");
-    backdrop.hidden=false;
-    toggle.setAttribute("aria-expanded","true");
-    toggle.setAttribute("aria-label","Close app menu");
-  }
-  toggle.addEventListener("click",function(){
-    if(menu.classList.contains("app-menu-open")) closeMenu(); else openMenu();
-  });
-  backdrop.addEventListener("click",closeMenu);
-  menu.addEventListener("click",function(e){
-    var action=e.target.closest("#newp,#delp,#imp,#add,#addFirstSection,#saveBtn,#copy,#undoBtn,#redoBtn,.expmenu button[data-f]");
-    if(action) closeMenu();
-  });
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape" && menu.classList.contains("app-menu-open")) closeMenu();
-  });
-})();
-</script>
+
 </body>
 </html>
