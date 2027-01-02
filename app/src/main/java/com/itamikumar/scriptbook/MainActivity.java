@@ -13,11 +13,14 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebResourceResponse;
+import androidx.webkit.WebViewAssetLoader;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQUEST = 1001;
 
@@ -35,7 +38,18 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         CookieManager.getInstance().setAcceptCookie(true);
 
+        // Serve the bundled app from a secure HTTPS-style origin. Loading from
+        // file:///android_asset gives the page a file/null origin, which can
+        // prevent Supabase Auth and REST requests from working consistently.
+        assetLoader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
         webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())) {
@@ -70,7 +84,7 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Download started", Toast.LENGTH_SHORT).show();
             } catch (Exception e) { Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show(); }
         });
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
