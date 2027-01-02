@@ -731,68 +731,6 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
 @media(max-width:600px){.sb-auth-card{padding:26px 22px}.sb-auth-card h1{font-size:1.55rem}#sbAccountEmail{max-width:105px}#sbSyncState{display:none}}
 
 </style>
-<style id="native-app-responsive">
-.native-app .app-tools-toggle{display:none}.native-app .app-tools{display:contents}
-.native-app .projs,.native-app .stage,.native-app .right{min-width:0}
-@media(max-width:760px){
-.native-app .wrap{max-width:none;width:100%;min-height:100dvh;display:flex;flex-direction:column;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}
-.native-app .layout{display:flex;flex:1;min-height:0;flex-direction:column;gap:8px}
-.native-app .projs{position:relative;top:auto;max-height:none;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr) auto;align-items:center;gap:7px;padding:9px 10px;border-radius:15px}
-.native-app .projs h2{display:none}.native-app .video-type-controls{display:block;min-width:0}.native-app .video-type-controls label{display:none}
-.native-app .projs select{width:100%;min-width:0;padding:8px 24px 8px 9px;font-size:.78rem}
-.native-app .app-tools-toggle{display:block;grid-column:3;grid-row:1;width:40px;min-width:40px;height:38px;padding:4px;font-size:1rem;letter-spacing:1px}
-.native-app .app-tools{display:none;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:3px}
-.native-app .projs.tools-open .app-tools{display:grid}
-.native-app .app-tools>.btn{width:100%;padding:8px 7px;font-size:.78rem}
-.native-app .app-tools .iorow{grid-column:1/-1;display:flex;gap:7px}
-.native-app .app-tools .iorow .btn{padding:8px 6px;font-size:.78rem}
-.native-app .app-tools .auto-dl-opt,.native-app .app-tools .expmenu,.native-app .app-tools .side-div{grid-column:1/-1}
-.native-app .app-tools .expmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.native-app .app-tools .expmenu[hidden]{display:none}
-.native-app #filterEmpty{grid-column:1/-1;margin:0}
-.native-app .stage{display:flex;flex:1;min-height:0;flex-direction:column}
-.native-app .top{display:flex;align-items:center;gap:7px;margin:0 2px 7px;min-width:0}
-.native-app .top .rec{width:9px;height:9px;flex:0 0 9px}
-.native-app .top input{min-width:0;flex:1;font-size:1.08rem;padding:6px 5px}
-.native-app .top .title-type-select{min-width:82px;max-width:94px;padding:7px 19px 7px 7px;font-size:.68rem}
-.native-app .top #sbAccount{gap:5px}.native-app .top #sbAccountEmail,.native-app .top #sbSyncState{display:none}
-.native-app .top #sbSignOut{padding:6px 8px;font-size:.7rem}
-.native-app .book{display:flex;flex:1;min-height:0;flex-direction:column;border-radius:15px;overflow:visible}
-.native-app .left{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:6px;padding:8px 9px;border:0;border-bottom:1px solid var(--rule);border-radius:14px 14px 0 0}
-.native-app .left h2{display:none}
-.native-app .toc{grid-column:1/-1;display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:1px 1px 5px;scroll-snap-type:x proximity}
-.native-app .toc li{flex:0 0 auto;min-width:max-content;scroll-snap-align:start}
-.native-app .toc button{width:auto;min-height:34px;padding:7px 10px 7px 27px;font-size:.76rem}
-.native-app .left>.btn{width:100%;padding:8px 5px;font-size:.72rem}
-.native-app .left .total,.native-app .left .savedat{display:none}
-.native-app .right{display:flex;flex:1;min-height:0;padding:11px 10px;border-radius:0 0 15px 15px}
-.native-app .right .head{gap:6px;flex-wrap:wrap}
-.native-app .right .name{min-width:0;flex:1;font-size:1.22rem;padding:5px 4px}
-.native-app .right .head .btn{padding:6px 8px;font-size:.68rem}
-.native-app .cols{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-height:0;gap:9px}
-.native-app .col{min-width:0;min-height:0}.native-app .col label{font-size:.76rem}
-.native-app textarea{width:100%;min-height:clamp(210px,38dvh,560px);padding:11px 12px;font-size:.93rem;line-height:1.65}
-.native-app .cols.no-screen{display:flex;flex:1;min-height:0}
-.native-app .cols.no-screen>.col{display:flex;flex:1;min-height:0}
-.native-app .cols.no-screen textarea{flex:1;min-height:clamp(260px,48dvh,680px);height:auto}
-.native-app #screenCol textarea{min-height:105px}
-.native-app #say{min-height:clamp(260px,42dvh,620px)}
-}
-@media(min-width:761px) and (max-width:1100px){
-.native-app .wrap{max-width:none;padding:12px 14px 20px}
-.native-app .layout{grid-template-columns:minmax(0,1fr);gap:10px}
-.native-app .projs{display:grid;grid-template-columns:minmax(90px,.5fr) minmax(150px,1fr) minmax(180px,1.4fr) auto;align-items:center;gap:8px;padding:10px 12px}
-.native-app .projs h2{margin:0;font-size:.72rem}
-.native-app .app-tools-toggle{display:block;grid-column:4;grid-row:1}
-.native-app .app-tools{display:none;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.native-app .projs.tools-open .app-tools{display:grid}
-.native-app .app-tools .expmenu{grid-column:1/-1}
-.native-app .app-tools .auto-dl-opt,.native-app .app-tools .side-div{grid-column:1/-1}
-.native-app .book{grid-template-columns:minmax(170px,22%) minmax(0,1fr)}
-.native-app .right{padding:18px;min-height:0}
-.native-app textarea{min-height:clamp(230px,48dvh,620px)}
-}
-</style>
 </head>
 <body>
 <div id="sbAuthGate" role="dialog" aria-modal="true" aria-labelledby="sbAuthTitle">
@@ -833,32 +771,15 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
       <div class="app-tools" id="appTools">
         <button class="btn" id="newp" type="button">New project</button>
         <button class="btn" id="delp" type="button">Delete project</button>
-        <div class="iorow">
-          <button class="btn" id="exp" type="button" aria-expanded="false">Export</button>
-          <button class="btn" id="imp" type="button">Import</button>
-        </div>
-        <label class="auto-dl-opt" title="Automatically save imported media files to this device's Downloads folder">
-          <input type="checkbox" id="autoDlImport">
-          <span>Auto-download assets on import</span>
-        </label>
+        <div class="iorow"><button class="btn" id="exp" type="button" aria-expanded="false">Export</button><button class="btn" id="imp" type="button">Import</button></div>
+        <label class="auto-dl-opt" title="Automatically save imported media files to this device's Downloads folder"><input type="checkbox" id="autoDlImport"><span>Auto-download assets on import</span></label>
         <div class="expmenu" id="expmenu" hidden>
-          <select id="scope" aria-label="What to export">
-            <option value="one">This project</option><option value="all">All projects</option>
-          </select>
-          <button class="btn" type="button" data-f="json">Backup (.json)</button>
-          <button class="btn" type="button" data-f="zip">Bundle (.zip)</button>
-          <button class="btn" type="button" data-f="docx">Word (.docx)</button>
-          <button class="btn" type="button" data-f="md">Markdown (.md)</button>
-          <button class="btn" type="button" data-f="txt">Text (.txt)</button>
-          <button class="btn" type="button" data-f="csv">Spreadsheet (.csv)</button>
-          <button class="btn" type="button" data-f="html">Web page (.html)</button>
+          <select id="scope" aria-label="What to export"><option value="one">This project</option><option value="all">All projects</option></select>
+          <button class="btn" type="button" data-f="json">Backup (.json)</button><button class="btn" type="button" data-f="zip">Bundle (.zip)</button><button class="btn" type="button" data-f="docx">Word (.docx)</button><button class="btn" type="button" data-f="md">Markdown (.md)</button><button class="btn" type="button" data-f="txt">Text (.txt)</button><button class="btn" type="button" data-f="csv">Spreadsheet (.csv)</button><button class="btn" type="button" data-f="html">Web page (.html)</button>
         </div>
         <input type="file" id="file" accept=".json,.zip,.docx,.md,.txt,.csv,.html,.htm" hidden>
         <div class="side-div" aria-hidden="true"></div>
-        <div class="iorow">
-          <button class="btn" id="undoBtn" type="button" disabled title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
-          <button class="btn" id="redoBtn" type="button" disabled title="Redo (Ctrl/Cmd+Y)">↷ Redo</button>
-        </div>
+        <div class="iorow"><button class="btn" id="undoBtn" type="button" disabled title="Undo (Ctrl/Cmd+Z)">↶ Undo</button><button class="btn" id="redoBtn" type="button" disabled title="Redo (Ctrl/Cmd+Y)">↷ Redo</button></div>
       </div>
       <!-- Media attachment controls removed from the visible interface. -->
       <div hidden aria-hidden="true">
@@ -973,10 +894,12 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
   var SUPABASE_KEY="sb_publishable_ZlIeFuPDTscHUqm8dZMbhQ_sGx5VbCU";
   var SITE_URL="https://itamikumar.github.io/Script-Book/";
   var KEY="scriptbook:v2", OWNER_KEY="scriptbook:cloud-owner";
+  var client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  window.__scriptBookSupabase=client;
   var gate=document.getElementById("sbAuthGate"), shell=document.getElementById("sbAppShell");
   var form=document.getElementById("sbAuthForm"), email=document.getElementById("sbAuthEmail"), password=document.getElementById("sbAuthPassword");
   var submit=document.getElementById("sbAuthSubmit"), message=document.getElementById("sbAuthMessage");
-  var mode="signin", activeUser=null, started=false, recovery=false, syncTimer=null, syncQueue=Promise.resolve(), client=null;
+  var mode="signin", activeUser=null, started=false, recovery=false, syncTimer=null, syncQueue=Promise.resolve();
   function status(t,isError){message.textContent=t;message.classList.toggle("error",!!isError);}
   function showGate(next){
     mode=next||"signin";gate.hidden=false;shell.hidden=true;
@@ -987,20 +910,6 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     document.getElementById("sbAuthForgot").hidden=mode!=="signin";
     password.autocomplete=mode==="signup"?"new-password":mode==="update"?"new-password":"current-password";
     password.value="";status(mode==="update"?"Enter your new password.":"Secure account access powered by Supabase.");
-  }
-  // Never leave both the login gate and app shell hidden if the remote SDK fails.
-  if(!window.supabase || !window.supabase.createClient){
-    showGate("signin");
-    status("Secure sign-in could not load. Check your internet connection, then refresh.",true);
-    return;
-  }
-  try{
-    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-    window.__scriptBookSupabase=client;
-  }catch(initError){
-    showGate("signin");
-    status(initError.message||"Secure sign-in could not start. Please refresh.",true);
-    return;
   }
   function defaultWorkspace(){return {current:0,projects:[{title:"",videoType:"long",plan:"",active:0,sections:[],assets:[]}]};}
   async function connectUser(user){
@@ -1088,7 +997,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     // Keep the login form hidden while checking the persisted Supabase session.
     // Only show it after confirming that no valid session exists.
     var s=await client.auth.getSession();
-    if(s.error){showGate("signin");status(s.error.message||"Could not check your saved session. Please sign in again.",true);return;}
+    if(s.error){status(s.error.message,true);return;}
     if(s.data.session){if(recovery)showGate("update");else await connectUser(s.data.session.user);}
   })().catch(function(e){showGate("signin");status(e.message||"Unable to start secure sign-in.",true);});
 })();
@@ -1991,18 +1900,69 @@ window.addEventListener("scriptbook:authenticated", function(){
       });
       return o;
     }).join("<hr>");
-    return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>' + esc(pn(list[0])) + '</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}</style></head><body>' + b + cmt(list) + '\n<script>
-(function(){
- var toggle=document.getElementById("appToolsToggle"), panel=document.querySelector(".projs");
- if(!toggle||!panel)return;
- toggle.addEventListener("click",function(){
-  var open=panel.classList.toggle("tools-open");
-  toggle.setAttribute("aria-expanded",String(open));
-  toggle.textContent=open?"Close":"•••";
- });
-})();
-</script>
-</body></html>\n';
+    return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>' + esc(pn(list[0])) + '</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}</style><style id="native-app-responsive">
+.native-app .app-tools-toggle{display:none}.native-app .app-tools{display:contents}
+.native-app .projs,.native-app .stage,.native-app .right{min-width:0}
+@media(max-width:760px){
+.native-app .wrap{max-width:none;width:100%;min-height:100dvh;display:flex;flex-direction:column;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}
+.native-app .layout{display:flex;flex:1;min-height:0;flex-direction:column;gap:8px}
+.native-app .projs{position:relative;top:auto;max-height:none;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr) auto;align-items:center;gap:7px;padding:9px 10px;border-radius:15px}
+.native-app .projs h2{display:none}.native-app .video-type-controls{display:block;min-width:0}.native-app .video-type-controls label{display:none}
+.native-app .projs select{width:100%;min-width:0;padding:8px 24px 8px 9px;font-size:.78rem}
+.native-app .app-tools-toggle{display:block;grid-column:3;grid-row:1;width:40px;min-width:40px;height:38px;padding:4px;font-size:1rem;letter-spacing:1px}
+.native-app .app-tools{display:none;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:3px}
+.native-app .projs.tools-open .app-tools{display:grid}
+.native-app .app-tools>.btn{width:100%;padding:8px 7px;font-size:.78rem}
+.native-app .app-tools .iorow{grid-column:1/-1;display:flex;gap:7px}
+.native-app .app-tools .iorow .btn{padding:8px 6px;font-size:.78rem}
+.native-app .app-tools .auto-dl-opt,.native-app .app-tools .expmenu,.native-app .app-tools .side-div{grid-column:1/-1}
+.native-app .app-tools .expmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.native-app .app-tools .expmenu[hidden]{display:none}
+.native-app #filterEmpty{grid-column:1/-1;margin:0}
+.native-app .stage{display:flex;flex:1;min-height:0;flex-direction:column}
+.native-app .top{display:flex;align-items:center;gap:7px;margin:0 2px 7px;min-width:0}
+.native-app .top .rec{width:9px;height:9px;flex:0 0 9px}
+.native-app .top input{min-width:0;flex:1;font-size:1.08rem;padding:6px 5px}
+.native-app .top .title-type-select{min-width:82px;max-width:94px;padding:7px 19px 7px 7px;font-size:.68rem}
+.native-app .top #sbAccount{gap:5px}.native-app .top #sbAccountEmail,.native-app .top #sbSyncState{display:none}
+.native-app .top #sbSignOut{padding:6px 8px;font-size:.7rem}
+.native-app .book{display:flex;flex:1;min-height:0;flex-direction:column;border-radius:15px;overflow:visible}
+.native-app .left{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:6px;padding:8px 9px;border:0;border-bottom:1px solid var(--rule);border-radius:14px 14px 0 0}
+.native-app .left h2{display:none}
+.native-app .toc{grid-column:1/-1;display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:1px 1px 5px;scroll-snap-type:x proximity}
+.native-app .toc li{flex:0 0 auto;min-width:max-content;scroll-snap-align:start}
+.native-app .toc button{width:auto;min-height:34px;padding:7px 10px 7px 27px;font-size:.76rem}
+.native-app .left>.btn{width:100%;padding:8px 5px;font-size:.72rem}
+.native-app .left .total,.native-app .left .savedat{display:none}
+.native-app .right{display:flex;flex:1;min-height:0;padding:11px 10px;border-radius:0 0 15px 15px}
+.native-app .right .head{gap:6px;flex-wrap:wrap}
+.native-app .right .name{min-width:0;flex:1;font-size:1.22rem;padding:5px 4px}
+.native-app .right .head .btn{padding:6px 8px;font-size:.68rem}
+.native-app .cols{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-height:0;gap:9px}
+.native-app .col{min-width:0;min-height:0}.native-app .col label{font-size:.76rem}
+.native-app textarea{width:100%;min-height:clamp(210px,38dvh,560px);padding:11px 12px;font-size:.93rem;line-height:1.65}
+.native-app .cols.no-screen{display:flex;flex:1;min-height:0}
+.native-app .cols.no-screen>.col{display:flex;flex:1;min-height:0}
+.native-app .cols.no-screen textarea{flex:1;min-height:clamp(260px,48dvh,680px);height:auto}
+.native-app #screenCol textarea{min-height:105px}
+.native-app #say{min-height:clamp(260px,42dvh,620px)}
+}
+@media(min-width:761px) and (max-width:1100px){
+.native-app .wrap{max-width:none;padding:12px 14px 20px}
+.native-app .layout{grid-template-columns:minmax(0,1fr);gap:10px}
+.native-app .projs{display:grid;grid-template-columns:minmax(90px,.5fr) minmax(150px,1fr) minmax(180px,1.4fr) auto;align-items:center;gap:8px;padding:10px 12px}
+.native-app .projs h2{margin:0;font-size:.72rem}
+.native-app .app-tools-toggle{display:block;grid-column:4;grid-row:1}
+.native-app .app-tools{display:none;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.native-app .projs.tools-open .app-tools{display:grid}
+.native-app .app-tools .expmenu{grid-column:1/-1}
+.native-app .app-tools .auto-dl-opt,.native-app .app-tools .side-div{grid-column:1/-1}
+.native-app .book{grid-template-columns:minmax(170px,22%) minmax(0,1fr)}
+.native-app .right{padding:18px;min-height:0}
+.native-app textarea{min-height:clamp(230px,48dvh,620px)}
+}
+</style>
+</head><body>' + b + cmt(list) + '\n</body></html>\n';
   }
   function csvq(v){ v = String(v == null ? "" : v); if(/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function toCSV(list){
@@ -2352,5 +2312,6 @@ window.addEventListener("scriptbook:authenticated", function(){
 })();
 });
 </script>
+<script>(function(){var t=document.getElementById("appToolsToggle"),p=document.querySelector(".projs");if(!t||!p)return;t.addEventListener("click",function(){var o=p.classList.toggle("tools-open");t.setAttribute("aria-expanded",String(o));t.textContent=o?"Close":"•••";});})();</script>
 </body>
 </html>
