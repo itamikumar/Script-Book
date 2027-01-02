@@ -351,7 +351,9 @@ body{
 .stat{font-size:.84rem;color:var(--muted)}
 
 .cols{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;flex:1}
-.cols.no-screen{grid-template-columns:1fr}
+.cols.no-screen{display:flex;flex:1;min-height:480px;grid-template-columns:none}
+.cols.no-screen>.col{display:flex;flex:1;min-width:0;min-height:480px}
+.cols.no-screen textarea{flex:1;width:100%;min-height:420px;height:100%;resize:vertical}
 .col{display:flex;flex-direction:column;gap:6px}
 .col label{font-weight:600;font-size:.93rem;color:#1d2430}
 .col small{color:var(--muted);font-weight:400}
