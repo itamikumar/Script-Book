@@ -203,16 +203,16 @@ textarea,input,select{max-width:100%;min-width:0}
 @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
   body::before{display:block;position:fixed;top:0;left:0;right:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:rgba(244,247,253,.94);z-index:50}
-  .wrap{padding:calc(env(safe-area-inset-top,0px) + 18px) 12px 24px}
+  .wrap{padding:12px 12px 24px}
   .layout{gap:12px}
   .top{margin-bottom:0}
   .top input{font-size:1.6rem;width:100%}
   .projs{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;border-radius:18px;animation:none}
   .projs h2{display:none}
   .projs select{grid-column:1/3;min-height:44px}
-  .projs #newp{grid-column:3;margin-top:7px}
+  .projs #newp{grid-column:3}
   .iorow{display:contents}
-  .projs #exp{order:1}.projs #imp{order:2}.projs #delp{order:3;margin-top:7px}
+  .projs #exp{order:1}.projs #imp{order:2}.projs #delp{order:3}
   .projs .btn{min-height:44px;padding:8px 6px;font-size:.82rem}
   .expmenu{grid-column:1/-1;order:4;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .expmenu #scope{grid-column:1/-1}
@@ -356,6 +356,12 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
       <button class="btn solid" id="copy">Copy full script</button>
     </aside>
     <section class="right" id="page">
+      <div class="planview" id="planview" hidden>
+        <h3 class="pt">Video plan</h3>
+        <label class="hint" for="plan">Write in brief the points you’ll cover in this video.</label>
+        <textarea id="plan" placeholder="Example: why most people study wrong, 3 tips, a quick story, then ask viewers to subscribe."></textarea>
+        <div class="nav"><span></span><button class="btn" id="plannext">Start with the hook</button></div>
+      </div>
       <div class="head" id="sechead">
         <input class="name" id="name" aria-label="Section name">
         <span class="stat" id="stat"></span>
@@ -377,7 +383,7 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
 (function(){
   var KEY="scriptbook:v1";
   var defaults=["Hook","Intro","Main point 1","Main point 2","Story or example","Call to action","Outro"];
-  function fresh(){return{title:"",active:0,sections:defaults.map(function(n){return{name:n,screen:"",say:""}})}}
+  function fresh(){return{title:"",plan:"",active:-1,sections:defaults.map(function(n){return{name:n,screen:"",say:""}})}}
   var store=null;
   try{var r2=localStorage.getItem("scriptbook:v2");if(r2){var q=JSON.parse(r2);if(q&&Array.isArray(q.projects)&&q.projects.length)store=q;}}catch(e){}
   if(!store){
@@ -387,14 +393,13 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
   }
   if(!(store.current>=0&&store.current<store.projects.length))store.current=0;
   var state=store.projects[store.current];
-  store.projects.forEach(function(p){if(p.active<0||p.active>=p.sections.length)p.active=0;});
   var $=function(id){return document.getElementById(id)};
   function save(){try{localStorage.setItem("scriptbook:v2",JSON.stringify(store))}catch(e){}}
   function words(t){var m=t.trim().match(/\S+/g);return m?m.length:0}
   function mins(w){var s=Math.round(w/150*60);return s<60?s+" sec":Math.floor(s/60)+" min "+(s%60)+" sec"}
   function say(s){$("msg").textContent=s;clearTimeout(say.t);say.t=setTimeout(function(){$("msg").textContent=""},3000)}
   function renderToc(){
-    var h="";
+    var h='<li class="'+(state.active===-1?"on":"")+'"><button data-i="-1"><span>Video plan</span><span class="w">brief</span></button></li>';
     state.sections.forEach(function(s,i){
       h+='<li class="'+(i===state.active?"on":"")+'"><button data-i="'+i+'"><span>'+esc(s.name||"Untitled")+'</span><span class="w">'+words(s.say)+' words</span></button></li>';
     });
@@ -404,8 +409,10 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
   }
   function esc(t){return t.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function renderPage(flip){
-    $("sechead").hidden=false;$("seccols").hidden=false;$("secnav").hidden=false;
-    {
+    var plan=state.active===-1;
+    $("planview").hidden=!plan;$("sechead").hidden=plan;$("seccols").hidden=plan;$("secnav").hidden=plan;
+    if(plan){$("plan").value=state.plan||""}
+    else{
       var s=state.sections[state.active];
       $("name").value=s.name;$("screen").value=s.screen;$("say").value=s.say;
       $("prev").disabled=false;$("next").disabled=state.active===state.sections.length-1;
@@ -414,7 +421,7 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
     if(flip){var p=$("page");p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")}
   }
   function stat(){var w=words(state.sections[state.active].say);$("stat").textContent=w+" words, "+mins(w)}
-  function go(i,flip){state.active=Math.max(0,Math.min(state.sections.length-1,i));renderToc();renderPage(flip!==false);save()}
+  function go(i,flip){state.active=Math.max(-1,Math.min(state.sections.length-1,i));renderToc();renderPage(flip!==false);save()}
   function renderProj(){var h="";store.projects.forEach(function(p,i){h+='<option value="'+i+'"'+(i===store.current?' selected':'')+'>'+esc(p.title||"Untitled video")+'</option>'});$("proj").innerHTML=h;$("title").value=state.title||""}
   function openProj(i){store.current=i;state=store.projects[i];renderProj();go(state.active)}
   $("title").addEventListener("input",function(e){state.title=e.target.value;save();var o=$("proj").options[store.current];if(o)o.textContent=state.title||"Untitled video"});
@@ -433,6 +440,8 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
   $("toc").addEventListener("click",function(e){var b=e.target.closest("button");if(b)go(+b.dataset.i)});
   $("prev").onclick=function(){go(state.active-1)};
   $("next").onclick=function(){go(state.active+1)};
+  $("plan").addEventListener("input",function(e){state.plan=e.target.value;save()});
+  $("plannext").onclick=function(){go(0)};
   $("add").onclick=function(){state.sections.push({name:"New section",screen:"",say:""});go(state.sections.length-1);$("name").focus();$("name").select()};
   var armed=false;
   $("del").onclick=function(){
@@ -442,7 +451,7 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
     state.sections.splice(state.active,1);go(Math.min(state.active,state.sections.length-1));
   };
   $("copy").onclick=function(){
-    var out=(state.title?state.title+"\n\n":"");
+    var out=(state.title?state.title+"\n\n":"")+(state.plan?"PLAN:\n"+state.plan+"\n\n":"");
     state.sections.forEach(function(s){out+="## "+s.name+"\nON SCREEN: "+(s.screen||"-")+"\nSAY:\n"+(s.say||"-")+"\n\n"});
     var ta=document.createElement("textarea");ta.value=out;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
     var ok=false;try{ok=document.execCommand("copy")}catch(e){}
@@ -465,9 +474,9 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
   function marker(list){return "SCRIPTBOOK-DATA:"+utf8b64(pack(list))+":END"}
   function cmt(list){return "<"+"!-- "+marker(list)+" --"+">"}
   function pn(p){return p.title||"Untitled video"}
-  function toMD(list){return list.map(function(p){var o="# "+pn(p)+"\n\n";p.sections.forEach(function(s){o+="## "+s.name+"\n\n**On screen:**\n\n"+(s.screen||"-")+"\n\n**You say:**\n\n"+(s.say||"-")+"\n\n"});return o}).join("---\n\n")+cmt(list)+"\n"}
+  function toMD(list){return list.map(function(p){var o="# "+pn(p)+"\n\n";if(p.plan)o+="## Video plan\n\n"+p.plan+"\n\n";p.sections.forEach(function(s){o+="## "+s.name+"\n\n**On screen:**\n\n"+(s.screen||"-")+"\n\n**You say:**\n\n"+(s.say||"-")+"\n\n"});return o}).join("---\n\n")+cmt(list)+"\n"}
   function toTXT(list){return list.map(function(p){var o=pn(p).toUpperCase()+"\n"+"=".repeat(Math.max(8,pn(p).length))+"\n\n";if(p.plan)o+="VIDEO PLAN\n"+p.plan+"\n\n";p.sections.forEach(function(s){o+="["+s.name+"]\nON SCREEN:\n"+(s.screen||"-")+"\nYOU SAY:\n"+(s.say||"-")+"\n\n"});return o}).join("\n")+"\n---\nScript Book data. Keep this line as it is, it restores everything when you import this file:\n"+marker(list)+"\n"}
-  function toHTML(list){var b=list.map(function(p){var o="<h1>"+esc(pn(p))+"</h1>";p.sections.forEach(function(s){o+="<h2>"+esc(s.name)+"</h2><h3>On screen</h3><p>"+esc(s.screen||"-")+"</p><h3>You say</h3><p>"+esc(s.say||"-")+"</p>"});return o}).join("<hr>");return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>'+esc(pn(list[0]))+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}
+  function toHTML(list){var b=list.map(function(p){var o="<h1>"+esc(pn(p))+"</h1>";if(p.plan)o+="<h2>Video plan</h2><p>"+esc(p.plan)+"</p>";p.sections.forEach(function(s){o+="<h2>"+esc(s.name)+"</h2><h3>On screen</h3><p>"+esc(s.screen||"-")+"</p><h3>You say</h3><p>"+esc(s.say||"-")+"</p>"});return o}).join("<hr>");return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>'+esc(pn(list[0]))+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}
 
 /* ---- Luxe midnight / champagne visual finish (palette only) ---- */
 :root{--ink:#202b32;--muted:#78858a;--rule:rgba(39,55,59,.13);--rec:#b58b52;--on-rec:#171d20;--edge:rgba(32,46,51,.18);--paper:#fffdf8;--paper2:#f0ede5;--desk:#101a22;--onDesk:#f5eee2}
@@ -513,7 +522,7 @@ textarea::placeholder,.book textarea::placeholder{color:#9a9d93}
   function toCSV(list){var r=[["project","section","on_screen","you_say"]];list.forEach(function(p){r.push([p.title,"(plan)","",p.plan||""]);p.sections.forEach(function(s){r.push([p.title,s.name,s.screen,s.say])})});return "\ufeff"+r.map(function(x){return x.map(csvq).join(",")}).join("\r\n")+"\r\n"}
   function xe(s){return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
   function wp(t,o){o=o||{};var rp='<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'+(o.b?"<w:b/>":"")+(o.h?"<w:vanish/>":"")+(o.c?'<w:color w:val="'+o.c+'"/>':"")+'<w:sz w:val="'+(o.z||22)+'"/>';var x=String(t).replace(/\r\n?/g,"\n").split("\n").map(function(l){return '<w:t xml:space="preserve">'+xe(l)+"</w:t>"}).join("<w:br/>");return "<w:p><w:r><w:rPr>"+rp+"</w:rPr>"+x+"</w:r></w:p>"}
-  function toDOCX(list){var b="";list.forEach(function(p){b+=wp(pn(p),{b:1,z:40});p.sections.forEach(function(s){b+=wp(s.name,{b:1,z:30})+wp("On screen",{b:1,c:"566176"})+wp(s.screen||"-")+wp("You say",{b:1,c:"566176"})+wp(s.say||"-")});b+=wp("")});b+=wp(marker(list),{h:1,z:2});
+  function toDOCX(list){var b="";list.forEach(function(p){b+=wp(pn(p),{b:1,z:40});if(p.plan)b+=wp("Video plan",{b:1,z:28})+wp(p.plan);p.sections.forEach(function(s){b+=wp(s.name,{b:1,z:30})+wp("On screen",{b:1,c:"566176"})+wp(s.screen||"-")+wp("You say",{b:1,c:"566176"})+wp(s.say||"-")});b+=wp("")});b+=wp(marker(list),{h:1,z:2});
     var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';var z=new JSZip();
     z.file("[Content_Types].xml",X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',{createFolders:false});
     z.file("_rels/.rels",X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',{createFolders:false});
@@ -538,7 +547,7 @@ textarea::placeholder,.book textarea::placeholder{color:#9a9d93}
     var m=t.match(/SCRIPTBOOK-DATA:([A-Za-z0-9+\/=]+):END/);
     if(m){try{var j2=JSON.parse(b64utf8(m[1]));if(j2&&Array.isArray(j2.projects))return j2.projects}catch(e){}}
     return fromCSV(t)}
-  function normalize(list){return (list||[]).filter(function(p){return p&&typeof p==="object"}).map(function(p){var secs=Array.isArray(p.sections)?p.sections.map(function(s){s=s||{};return{name:String(s.name||""),screen:String(s.screen||""),say:String(s.say||"")}}):[];if(!secs.length)secs=defaults.map(function(n){return{name:n,screen:"",say:""}});return{title:String(p.title||""),active:0,sections:secs}})}
+  function normalize(list){return (list||[]).filter(function(p){return p&&typeof p==="object"}).map(function(p){var secs=Array.isArray(p.sections)?p.sections.map(function(s){s=s||{};return{name:String(s.name||""),screen:String(s.screen||""),say:String(s.say||"")}}):[];if(!secs.length)secs=defaults.map(function(n){return{name:n,screen:"",say:""}});return{title:String(p.title||""),plan:String(p.plan||""),active:-1,sections:secs}})}
   function isPristine(p){return !p.title&&!p.plan&&p.sections.length===defaults.length&&p.sections.every(function(s,i){return s.name===defaults[i]&&!s.screen&&!s.say})}
   function applyImport(list){
     if(!list.length){say("No Script Book data found in that file.");return}
