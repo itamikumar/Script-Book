@@ -1665,6 +1665,20 @@ window.addEventListener("scriptbook:authenticated", function(){
 
   function anchorSave(o){
     var blob = o.data instanceof Blob ? o.data : new Blob([o.data], {type: "text/plain;charset=utf-8"});
+    if(window.ScriptBookBridge && typeof window.ScriptBookBridge.saveFile === "function"){
+      return new Promise(function(resolve,reject){
+        var reader = new FileReader();
+        reader.onerror = function(){ reject(new Error("Could not prepare the export file.")); };
+        reader.onload = function(){
+          try{
+            var dataUrl = String(reader.result || "");
+            window.ScriptBookBridge.saveFile(o.filename, blob.type || "application/octet-stream", dataUrl.slice(dataUrl.indexOf(",") + 1));
+            resolve({status:"saved"});
+          }catch(e){ reject(e); }
+        };
+        reader.readAsDataURL(blob);
+      });
+    }
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = o.filename;

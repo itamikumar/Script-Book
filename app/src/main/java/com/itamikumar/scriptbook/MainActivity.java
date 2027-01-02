@@ -13,10 +13,18 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceResponse;
 import androidx.webkit.WebViewAssetLoader;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.content.ContentValues;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.util.Base64;
+import java.io.OutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -61,6 +69,7 @@ public class MainActivity extends Activity {
                 return false;
             }
         });
+        webView.addJavascriptInterface(new ScriptBookBridge(), "ScriptBookBridge");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
@@ -85,6 +94,40 @@ public class MainActivity extends Activity {
             } catch (Exception e) { Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show(); }
         });
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    private final class ScriptBookBridge {
+        @JavascriptInterface
+        public void saveFile(String filename, String mimeType, String encoded) {
+            try {
+                String safeName = filename == null ? "script-book-export" : filename.replaceAll("[^A-Za-z0-9._ -]", "_");
+                byte[] bytes = Base64.decode(encoded == null ? "" : encoded, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, mimeType == null ? "application/octet-stream" : mimeType);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Script Book");
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) throw new IllegalStateException("Could not create download file");
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) throw new IllegalStateException("Could not open download file");
+                        out.write(bytes);
+                    }
+                    values.clear();
+                    values.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                } else {
+                    File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    if (dir == null) throw new IllegalStateException("Downloads folder unavailable");
+                    if (!dir.exists()) dir.mkdirs();
+                    try (FileOutputStream out = new FileOutputStream(new File(dir, safeName))) { out.write(bytes); }
+                }
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Saved to Downloads/Script Book", Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Export failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
