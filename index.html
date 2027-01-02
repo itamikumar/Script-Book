@@ -59,6 +59,10 @@ body{
   box-shadow:0 16px 36px -22px rgba(40,60,110,.35),inset 0 1px 0 rgba(255,255,255,.95);
 }
 .projs h2{font:600 .95rem var(--sans);margin:0 0 2px;color:#566176;letter-spacing:-.01em}
+.video-type-controls{display:flex;flex-direction:column;gap:5px}
+.video-type-controls label{font-size:.72rem;font-weight:700;letter-spacing:.055em;text-transform:uppercase;color:#777d98}
+.video-type-controls select{width:100%}
+#filterEmpty{margin:0;padding:9px 10px;border:1px dashed rgba(67,72,130,.2);border-radius:10px;color:#777d98;font-size:.78rem;line-height:1.45}
 .projs select{
   width:100%;
   background:rgba(255,255,255,.86);
@@ -747,7 +751,23 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     <!-- Left sticky glass sidebar -->
     <aside class="projs">
       <h2>Projects</h2>
+      <div class="video-type-controls">
+        <label for="typeFilter">Show videos</label>
+        <select id="typeFilter" aria-label="Filter videos by length">
+          <option value="all">All videos</option>
+          <option value="short">Short videos</option>
+          <option value="long">Long videos</option>
+        </select>
+      </div>
       <select id="proj" aria-label="Choose a project"></select>
+      <p id="filterEmpty" hidden>No videos in this category yet. Create a new project to add one.</p>
+      <div class="video-type-controls">
+        <label for="projectType">Current video type</label>
+        <select id="projectType" aria-label="Set current video type">
+          <option value="long">Long video</option>
+          <option value="short">Short video</option>
+        </select>
+      </div>
       <button class="btn" id="newp" type="button">New project</button>
       <button class="btn" id="delp" type="button">Delete project</button>
       <div class="iorow">
@@ -791,7 +811,7 @@ html[data-screen-profile="square"] textarea{min-height:clamp(160px,24dvh,280px)}
     </aside>
 
     <!-- Main Stage -->
-    <div class="stage">
+    <div class="stage" id="stage">
       <div class="top">
         <span class="rec" aria-hidden="true"></span>
         <input id="title" aria-label="Video title" placeholder="Name your video">
@@ -1037,6 +1057,7 @@ window.addEventListener("scriptbook:authenticated", function(){
   function fresh(){
     return {
       title: "",
+      videoType: "long",
       plan: "",
       active: 0,
       sections: defaults.map(function(n){ return {name: n, screen: "", say: "", showScreen: true}; }),
@@ -1137,6 +1158,7 @@ window.addEventListener("scriptbook:authenticated", function(){
   function snapOf(p){
     return {
       title: p.title || "",
+      videoType: p.videoType === "short" ? "short" : "long",
       active: p.active || 0,
       sections: (p.sections || []).map(function(s){
         return {name: s.name || "", screen: s.screen || "", say: s.say || "", showScreen: s.showScreen !== false};
@@ -1267,12 +1289,29 @@ window.addEventListener("scriptbook:authenticated", function(){
     save();
   }
   function renderProj(){
-    var h = "";
+    var h = "", filter = $("typeFilter").value, matches = [];
     store.projects.forEach(function(p, i){
+      var type = p.videoType === "short" ? "short" : "long";
+      if(filter === "all" || type === filter) matches.push(i);
+    });
+    if(matches.length && matches.indexOf(store.current) < 0){
+      store.current = matches[0];
+      state = store.projects[store.current];
+      if(!Array.isArray(state.assets)) state.assets = [];
+    }
+    matches.forEach(function(i){
+      var p = store.projects[i];
       h += '<option value="' + i + '"' + (i === store.current ? ' selected' : '') + '>' + esc(p.title || "Untitled video") + '</option>';
     });
     $("proj").innerHTML = h;
-    $("title").value = state.title || "";
+    $("proj").disabled = !matches.length;
+    $("filterEmpty").hidden = matches.length > 0;
+    $("stage").hidden = !matches.length;
+    $("projectType").disabled = !matches.length;
+    if(matches.length){
+      $("title").value = state.title || "";
+      $("projectType").value = state.videoType === "short" ? "short" : "long";
+    }
   }
   function openProj(i){
     syncVisiblePage();
@@ -1295,10 +1334,24 @@ window.addEventListener("scriptbook:authenticated", function(){
     if(o) o.textContent = state.title || "Untitled video";
   });
   $("proj").onchange = function(e){ openProj(+e.target.value); };
+  $("typeFilter").onchange = function(){
+    var filter = this.value;
+    var first = store.projects.findIndex(function(p){ return filter === "all" || (p.videoType === "short" ? "short" : "long") === filter; });
+    if(first >= 0) openProj(first);
+    else renderProj();
+  };
+  $("projectType").onchange = function(){
+    state.videoType = this.value === "short" ? "short" : "long";
+    if($("typeFilter").value !== "all" && $("typeFilter").value !== state.videoType) $("typeFilter").value = state.videoType;
+    save();
+    renderProj();
+  };
   $("newp").onclick = function(){
     syncVisiblePage();
     save();
-    store.projects.push(fresh());
+    var project = fresh();
+    if($("typeFilter").value === "short" || $("typeFilter").value === "long") project.videoType = $("typeFilter").value;
+    store.projects.push(project);
     openProj(store.projects.length - 1);
     $("title").focus();
   };
@@ -1956,7 +2009,7 @@ window.addEventListener("scriptbook:authenticated", function(){
           sectionName: String(a.sectionName || "")
         };
       }) : [];
-      return {title: String(p.title || ""), plan: "", active: 0, sections: secs, assets: assets};
+      return {title: String(p.title || ""), videoType: p.videoType === "short" ? "short" : "long", plan: "", active: 0, sections: secs, assets: assets};
     });
   }
 
