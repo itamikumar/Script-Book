@@ -377,7 +377,7 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
 (function(){
   var KEY="scriptbook:v1";
   var defaults=["Hook","Intro","Main point 1","Main point 2","Story or example","Call to action","Outro"];
-  function fresh(){return{title:"",plan:"",active:0,sections:defaults.map(function(n){return{name:n,screen:"",say:""}})}}
+  function fresh(){return{title:"",active:0,sections:defaults.map(function(n){return{name:n,screen:"",say:""}})}}
   var store=null;
   try{var r2=localStorage.getItem("scriptbook:v2");if(r2){var q=JSON.parse(r2);if(q&&Array.isArray(q.projects)&&q.projects.length)store=q;}}catch(e){}
   if(!store){
@@ -442,7 +442,7 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
     state.sections.splice(state.active,1);go(Math.min(state.active,state.sections.length-1));
   };
   $("copy").onclick=function(){
-    var out=(state.title?state.title+"\n\n":"")+(state.plan?"PLAN:\n"+state.plan+"\n\n":"");
+    var out=(state.title?state.title+"\n\n":"");
     state.sections.forEach(function(s){out+="## "+s.name+"\nON SCREEN: "+(s.screen||"-")+"\nSAY:\n"+(s.say||"-")+"\n\n"});
     var ta=document.createElement("textarea");ta.value=out;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
     var ok=false;try{ok=document.execCommand("copy")}catch(e){}
@@ -465,9 +465,9 @@ textarea::placeholder,.book textarea::placeholder{color:#98a3a2}
   function marker(list){return "SCRIPTBOOK-DATA:"+utf8b64(pack(list))+":END"}
   function cmt(list){return "<"+"!-- "+marker(list)+" --"+">"}
   function pn(p){return p.title||"Untitled video"}
-  function toMD(list){return list.map(function(p){var o="# "+pn(p)+"\n\n";if(p.plan)o+="## Video plan\n\n"+p.plan+"\n\n";p.sections.forEach(function(s){o+="## "+s.name+"\n\n**On screen:**\n\n"+(s.screen||"-")+"\n\n**You say:**\n\n"+(s.say||"-")+"\n\n"});return o}).join("---\n\n")+cmt(list)+"\n"}
+  function toMD(list){return list.map(function(p){var o="# "+pn(p)+"\n\n";p.sections.forEach(function(s){o+="## "+s.name+"\n\n**On screen:**\n\n"+(s.screen||"-")+"\n\n**You say:**\n\n"+(s.say||"-")+"\n\n"});return o}).join("---\n\n")+cmt(list)+"\n"}
   function toTXT(list){return list.map(function(p){var o=pn(p).toUpperCase()+"\n"+"=".repeat(Math.max(8,pn(p).length))+"\n\n";if(p.plan)o+="VIDEO PLAN\n"+p.plan+"\n\n";p.sections.forEach(function(s){o+="["+s.name+"]\nON SCREEN:\n"+(s.screen||"-")+"\nYOU SAY:\n"+(s.say||"-")+"\n\n"});return o}).join("\n")+"\n---\nScript Book data. Keep this line as it is, it restores everything when you import this file:\n"+marker(list)+"\n"}
-  function toHTML(list){var b=list.map(function(p){var o="<h1>"+esc(pn(p))+"</h1>";if(p.plan)o+="<h2>Video plan</h2><p>"+esc(p.plan)+"</p>";p.sections.forEach(function(s){o+="<h2>"+esc(s.name)+"</h2><h3>On screen</h3><p>"+esc(s.screen||"-")+"</p><h3>You say</h3><p>"+esc(s.say||"-")+"</p>"});return o}).join("<hr>");return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>'+esc(pn(list[0]))+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}
+  function toHTML(list){var b=list.map(function(p){var o="<h1>"+esc(pn(p))+"</h1>";p.sections.forEach(function(s){o+="<h2>"+esc(s.name)+"</h2><h3>On screen</h3><p>"+esc(s.screen||"-")+"</p><h3>You say</h3><p>"+esc(s.say||"-")+"</p>"});return o}).join("<hr>");return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>'+esc(pn(list[0]))+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1d2430}p{white-space:pre-wrap}h3{font-size:.85rem;color:#566176;margin:1em 0 0}
 
 /* ---- Luxe midnight / champagne visual finish (palette only) ---- */
 :root{--ink:#202b32;--muted:#78858a;--rule:rgba(39,55,59,.13);--rec:#b58b52;--on-rec:#171d20;--edge:rgba(32,46,51,.18);--paper:#fffdf8;--paper2:#f0ede5;--desk:#101a22;--onDesk:#f5eee2}
@@ -513,7 +513,7 @@ textarea::placeholder,.book textarea::placeholder{color:#9a9d93}
   function toCSV(list){var r=[["project","section","on_screen","you_say"]];list.forEach(function(p){r.push([p.title,"(plan)","",p.plan||""]);p.sections.forEach(function(s){r.push([p.title,s.name,s.screen,s.say])})});return "\ufeff"+r.map(function(x){return x.map(csvq).join(",")}).join("\r\n")+"\r\n"}
   function xe(s){return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
   function wp(t,o){o=o||{};var rp='<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'+(o.b?"<w:b/>":"")+(o.h?"<w:vanish/>":"")+(o.c?'<w:color w:val="'+o.c+'"/>':"")+'<w:sz w:val="'+(o.z||22)+'"/>';var x=String(t).replace(/\r\n?/g,"\n").split("\n").map(function(l){return '<w:t xml:space="preserve">'+xe(l)+"</w:t>"}).join("<w:br/>");return "<w:p><w:r><w:rPr>"+rp+"</w:rPr>"+x+"</w:r></w:p>"}
-  function toDOCX(list){var b="";list.forEach(function(p){b+=wp(pn(p),{b:1,z:40});if(p.plan)b+=wp("Video plan",{b:1,z:28})+wp(p.plan);p.sections.forEach(function(s){b+=wp(s.name,{b:1,z:30})+wp("On screen",{b:1,c:"566176"})+wp(s.screen||"-")+wp("You say",{b:1,c:"566176"})+wp(s.say||"-")});b+=wp("")});b+=wp(marker(list),{h:1,z:2});
+  function toDOCX(list){var b="";list.forEach(function(p){b+=wp(pn(p),{b:1,z:40});p.sections.forEach(function(s){b+=wp(s.name,{b:1,z:30})+wp("On screen",{b:1,c:"566176"})+wp(s.screen||"-")+wp("You say",{b:1,c:"566176"})+wp(s.say||"-")});b+=wp("")});b+=wp(marker(list),{h:1,z:2});
     var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';var z=new JSZip();
     z.file("[Content_Types].xml",X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',{createFolders:false});
     z.file("_rels/.rels",X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',{createFolders:false});
@@ -538,7 +538,7 @@ textarea::placeholder,.book textarea::placeholder{color:#9a9d93}
     var m=t.match(/SCRIPTBOOK-DATA:([A-Za-z0-9+\/=]+):END/);
     if(m){try{var j2=JSON.parse(b64utf8(m[1]));if(j2&&Array.isArray(j2.projects))return j2.projects}catch(e){}}
     return fromCSV(t)}
-  function normalize(list){return (list||[]).filter(function(p){return p&&typeof p==="object"}).map(function(p){var secs=Array.isArray(p.sections)?p.sections.map(function(s){s=s||{};return{name:String(s.name||""),screen:String(s.screen||""),say:String(s.say||"")}}):[];if(!secs.length)secs=defaults.map(function(n){return{name:n,screen:"",say:""}});return{title:String(p.title||""),plan:String(p.plan||""),active:-1,sections:secs}})}
+  function normalize(list){return (list||[]).filter(function(p){return p&&typeof p==="object"}).map(function(p){var secs=Array.isArray(p.sections)?p.sections.map(function(s){s=s||{};return{name:String(s.name||""),screen:String(s.screen||""),say:String(s.say||"")}}):[];if(!secs.length)secs=defaults.map(function(n){return{name:n,screen:"",say:""}});return{title:String(p.title||""),active:0,sections:secs}})}
   function isPristine(p){return !p.title&&!p.plan&&p.sections.length===defaults.length&&p.sections.every(function(s,i){return s.name===defaults[i]&&!s.screen&&!s.say})}
   function applyImport(list){
     if(!list.length){say("No Script Book data found in that file.");return}
