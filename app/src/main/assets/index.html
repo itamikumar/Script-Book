@@ -1997,6 +1997,88 @@ window.addEventListener("scriptbook:authenticated", function(){
   #sbAppShell .head .btn{font-size:.75rem;padding:7px 8px}
 }
 
+
+/* ===== Corrected Android app workspace ===== */
+#sbAppShell .book{
+  display:flex;flex-direction:column;gap:0;
+  min-height:calc(100dvh - 100px);
+  overflow:visible;
+}
+#sbAppShell .book>.left{
+  order:0;display:flex;flex-direction:row;align-items:center;
+  gap:8px;min-width:0;width:100%;
+  padding:9px 10px;border:0;border-bottom:1px solid rgba(67,72,130,.12);
+  border-radius:16px 16px 0 0;background:rgba(255,255,255,.48);
+}
+#sbAppShell .book>.left h2{flex:0 0 auto;font-size:.7rem;letter-spacing:.05em}
+#sbAppShell .book>.left .toc{
+  display:flex;flex:1;flex-direction:row;gap:5px;
+  min-width:0;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;padding:2px 0;
+}
+#sbAppShell .book>.left .toc li{flex:0 0 auto;max-width:150px}
+#sbAppShell .book>.left .toc button{
+  width:auto;max-width:150px;white-space:nowrap;
+  padding:8px 10px;border-radius:9px;font-size:.78rem;
+}
+#sbAppShell .book>.left #add{
+  flex:0 0 auto;width:auto;white-space:nowrap;
+  padding:8px 10px;font-size:.78rem;
+}
+#sbAppShell .book>.left #total,
+#sbAppShell .book>.left #savedAt,
+#sbAppShell .book>.left #saveBtn,
+#sbAppShell .book>.left #copy{display:none!important}
+#sbAppShell .book>.right{
+  order:1;flex:1;min-height:calc(100dvh - 165px);
+  border-radius:0 0 16px 16px;
+  padding:clamp(13px,3vw,24px);
+  gap:12px;
+}
+#sbAppShell .book>.right .head{gap:8px}
+#sbAppShell .book>.right .name{font-size:clamp(1.3rem,5vw,1.8rem)}
+#sbAppShell .book>.right .cols{
+  display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;
+}
+#sbAppShell .book>.right .col{min-height:0}
+#sbAppShell .book>.right .col:first-child textarea{
+  min-height:clamp(105px,18dvh,180px);height:18dvh;flex:0 0 auto;
+}
+#sbAppShell .book>.right .col:last-child textarea{
+  min-height:clamp(300px,48dvh,650px);height:100%;flex:1;
+}
+#sbAppShell .book>.right .cols.no-screen{display:flex;flex:1;min-height:0}
+#sbAppShell .book>.right .cols.no-screen>.col{flex:1;min-height:0}
+#sbAppShell .book>.right .cols.no-screen textarea{
+  flex:1;min-height:clamp(390px,62dvh,760px);height:100%;
+}
+#sbAppShell .projs .side-div{margin:5px 0}
+#sbAppShell .projs #total{margin-top:6px}
+#sbAppShell .projs #savedAt{margin-bottom:3px}
+#sbAppShell .projs #saveBtn{margin-top:5px}
+@media(min-width:700px){
+  #sbAppShell .book{min-height:calc(100dvh - 120px)}
+  #sbAppShell .book>.left{padding:12px 16px}
+  #sbAppShell .book>.left .toc{flex-wrap:wrap;overflow:visible}
+  #sbAppShell .book>.right{min-height:calc(100dvh - 180px);padding:24px 28px}
+  #sbAppShell .book>.right .cols{
+    display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.7fr);
+    align-items:stretch;
+  }
+  #sbAppShell .book>.right .col:first-child textarea{height:auto;min-height:48dvh}
+  #sbAppShell .book>.right .col:last-child textarea{min-height:58dvh}
+  #sbAppShell .book>.right .cols.no-screen{display:flex}
+  #sbAppShell .book>.right .cols.no-screen textarea{min-height:64dvh}
+}
+@media(max-width:420px){
+  #sbAppShell .book>.left{gap:6px;padding:8px 7px}
+  #sbAppShell .book>.left h2{font-size:.62rem}
+  #sbAppShell .book>.left .toc button{padding:7px 8px;font-size:.72rem}
+  #sbAppShell .book>.left #add{padding:7px 8px;font-size:.7rem}
+  #sbAppShell .book>.right{padding:12px 10px}
+  #sbAppShell .book>.right .head .btn{font-size:.72rem;padding:7px 8px}
+}
+
 </style></head><body>' + b + cmt(list) + '\n
 <script>
 (function(){
@@ -2007,9 +2089,12 @@ window.addEventListener("scriptbook:authenticated", function(){
   var toggle=document.getElementById("appMenuToggle");
   var backdrop=document.getElementById("appMenuBackdrop");
   if(!menu||!sectionPanel||!toggle||!backdrop) return;
-  // Keep every existing control and its ID/handler, but place section controls
-  // inside the same app-only drawer as project and export controls.
-  menu.appendChild(sectionPanel);
+  // Keep section navigation in the workspace. Move only secondary actions
+  // into the drawer so the editor remains the main screen.
+  ["total","savedAt","saveBtn","copy"].forEach(function(id){
+    var control=document.getElementById(id);
+    if(control) menu.appendChild(control);
+  });
   function closeMenu(){
     menu.classList.remove("app-menu-open");
     backdrop.hidden=true;
