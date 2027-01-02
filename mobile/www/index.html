@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>Script Book</title>
+<style>
+:root{color-scheme:dark;--bg:#0e151c;--panel:#17232c;--panel2:#1d2b34;--line:#2a3a43;--text:#f1f4f1;--muted:#9aa9a8;--gold:#d7b77e;--teal:#26796d;--red:#c94b4b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -12%,#25444a 0,transparent 42%),radial-gradient(ellipse at 100% 35%,#493729 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{height:68px;padding:0 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff14;background:#101820d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(18px)}.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#e5c991,#967044);display:grid;place-items:center;color:#162329;font-weight:900;box-shadow:0 5px 18px #d7b77e30}.brand{font-weight:750;letter-spacing:.02em}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.16em;text-transform:uppercase}.spacer{flex:1}.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#d7b77e}.dot.ok{background:#62c39c}.dot.bad{background:#d76c6c}.btn{border:1px solid var(--line);background:#ffffff08;color:var(--text);padding:9px 13px;border-radius:10px;font-weight:600}.btn:active{transform:scale(.98)}.btn.primary{background:linear-gradient(120deg,#226b61,#a47a49);border-color:#d5b77a66;color:#fff}.btn.ghost{background:transparent}.btn.danger{color:#f19b9b}.wrap{max-width:1180px;margin:auto;padding:24px 20px 110px}.auth{max-width:420px;margin:8vh auto;padding:30px;border:1px solid #ffffff1a;border-radius:22px;background:#17232ce8;box-shadow:0 25px 90px #0007}.auth h1{font-size:26px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 24px}.field{display:flex;flex-direction:column;gap:7px;margin:14px 0}.field label{font-size:12px;color:#bdc8c5;font-weight:650}.field input,.field textarea,.project-select{width:100%;border:1px solid var(--line);background:#0e171e;color:var(--text);padding:12px 13px;border-radius:10px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d7b77e1c}.auth .btn{width:100%;margin-top:8px}.auth-switch{display:flex;gap:8px;margin:18px 0 2px}.auth-switch .btn{flex:1}.error{color:#f29b9b;font-size:13px;min-height:20px;margin-top:10px}
+.appgrid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px}.side,.editor{background:#17232cdb;border:1px solid #ffffff16;border-radius:18px;box-shadow:0 18px 50px #0003}.side{padding:18px;align-self:start;position:sticky;top:88px}.side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.side h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#b5c0bb;margin:0}.project-select{margin-bottom:10px}.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}.section-head h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}.section-list{display:flex;flex-direction:column;gap:5px}.section-item{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid transparent;color:#dce5e1;cursor:grab;user-select:none}.section-item.active{background:linear-gradient(110deg,#1f655c,#2b776b);border-color:#d7b77e44;color:white}.section-item:not(.active):hover{background:#ffffff0b}.section-item.dragging{opacity:.35}.section-item.over{border-color:var(--gold)}.section-item .idx{font-size:11px;color:#aebbb7;width:18px}.section-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.section-item .wc{font-size:10px;color:#aebbb7}.side-bottom{margin-top:18px;display:grid;gap:8px}.editor{padding:24px 28px;min-height:610px}.editor-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}.title-input{flex:1;min-width:180px;border:0;border-bottom:1px solid #ffffff26;background:transparent;color:white;font-size:25px;font-weight:700;padding:5px 0;outline:none}.title-input:focus{border-color:var(--gold)}.badge{font-size:11px;color:#d7c29b;border:1px solid #d7b77e55;border-radius:99px;padding:5px 9px}.editor h2{font-size:22px;margin:0 0 5px}.helper{color:var(--muted);font-size:13px;margin:0 0 18px}.edit-field{margin:18px 0}.edit-field label{display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;margin-bottom:9px}.edit-field label span{color:var(--muted);font-weight:400;font-size:11px}.edit-field textarea{display:block;width:100%;min-height:190px;resize:vertical;background:#0e171e;border:1px solid #2b3b44;border-radius:12px;padding:15px;color:#edf1ed;line-height:1.75;outline:none}.edit-field textarea:focus{border-color:#c8a56d;box-shadow:0 0 0 3px #d7b77e14}.edit-field.plan textarea{min-height:390px}.editor-actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid #ffffff16}.wordstat{font-size:12px;color:var(--muted)}.mobile-nav{display:none}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#e8e3d7;color:#17232c;border-radius:99px;padding:10px 16px;font-size:13px;font-weight:650;box-shadow:0 8px 30px #0005;z-index:20}.muted{color:var(--muted)}.small{font-size:12px}
+@media(max-width:760px){header{height:60px;padding:0 14px}.wrap{padding:15px 12px 100px}.appgrid{display:block}.side{position:static;margin-bottom:12px;padding:13px}.side-head{margin-bottom:8px}.side .section-head,.side .section-list,.side-bottom{display:none}.side-actions{display:flex}.side-actions button{flex:1}.project-select{margin:0}.editor{padding:18px 15px;min-height:65vh}.editor-top{margin-bottom:16px}.title-input{font-size:21px}.edit-field textarea{min-height:180px}.edit-field.plan textarea{min-height:55vh}.mobile-nav{display:flex;position:fixed;z-index:8;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#101820ed;border-top:1px solid #ffffff18;backdrop-filter:blur(18px);gap:7px}.mobile-nav button{flex:1;padding:9px 5px;border:0;background:transparent;color:#aab7b3;border-radius:10px;font-size:11px}.mobile-nav button.active{background:#ffffff12;color:#e6c58c}.mobile-nav button b{display:block;font-size:17px;line-height:1.2}.sync{font-size:0}.sync .dot{width:8px;height:8px}.auth{margin:5vh 12px;padding:24px}.editor-actions{position:sticky;bottom:72px;background:#17232c;padding-bottom:4px}}
+@media(min-width:761px) and (max-width:1000px){.appgrid{grid-template-columns:210px minmax(0,1fr)}.editor{padding:22px}.side{top:80px}}
+</style>
+</head>
+<body>
+<header><div class="mark">S</div><div class="brand">SCRIPT BOOK<small>your creative workspace</small></div><div class="spacer"></div><div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">Not connected</span></div><button class="btn ghost hidden" id="logout">Sign out</button></header>
+<main class="wrap">
+<section class="auth" id="auth">
+<h1 id="authTitle">Welcome back</h1><p class="sub">Sign in to open your private script workspace.</p>
+<div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+<div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+<button class="btn primary" id="authSubmit">Sign in</button>
+<div class="auth-switch"><button class="btn" id="showLogin">Sign in</button><button class="btn" id="showSignup">Create account</button></div><div class="error" id="authError"></div>
+</section>
+<section id="workspace" class="hidden">
+<div class="appgrid">
+<aside class="side">
+<div class="side-head"><h2>Workspace</h2><span class="small muted" id="projectCount"></span></div>
+<select class="project-select" id="projectSelect" aria-label="Choose project"></select>
+<div class="side-actions"><button class="btn primary" id="newProject">＋ New</button><button class="btn" id="deleteProject">Delete</button></div>
+<div class="section-head"><h3>Script sections</h3><button class="btn" id="addSection">＋</button></div>
+<div class="section-list" id="sectionList"></div>
+<div class="side-bottom"><button class="btn" id="copyScript">Copy full script</button><button class="btn" id="exportJson">Export backup</button></div>
+</aside>
+<section class="editor">
+<div class="editor-top"><input class="title-input" id="projectTitle" placeholder="Name your video" aria-label="Video title"><span class="badge" id="saveBadge">Private workspace</span></div>
+<div id="planView" class="hidden">
+<h2>Video plan</h2><p class="helper">Capture the central idea, key points, story beats and intended ending.</p>
+<div class="edit-field plan"><label for="planText">YOUR VIDEO PLAN</label><textarea id="planText" placeholder="Write your video plan here..."></textarea></div>
+<div class="editor-actions"><span class="wordstat" id="planWords">0 words</span><button class="btn primary" id="startScript">Start writing →</button></div>
+</div>
+<div id="sectionView" class="hidden">
+<h2 id="sectionTitle">Section</h2><p class="helper">Build the visual direction and narration for this part of your video.</p>
+<div class="edit-field"><label for="screenText">ON SCREEN <span>shots, b-roll, text and visual direction</span></label><textarea id="screenText" placeholder="Describe what the viewer sees..."></textarea></div>
+<div class="edit-field"><label for="sayText">YOU SAY <span>spoken words and narration</span></label><textarea id="sayText" placeholder="Write it the way you would say it..."></textarea></div>
+<div class="editor-actions"><span class="wordstat" id="sectionWords">0 words</span><div><button class="btn" id="prevSection">← Previous</button> <button class="btn primary" id="nextSection">Next →</button></div></div>
+</div>
+<div id="emptyView" class="hidden"><h2>Your script starts here.</h2><p class="helper">Add a section to begin writing. Your sections are never preloaded.</p><button class="btn primary" id="emptyAdd">＋ Add first section</button></div>
+</section>
+</div>
+</section>
+</main>
+<nav class="mobile-nav hidden" id="mobileNav"><button id="navPlan"><b>▤</b>Plan</button><button id="navSections" class="active"><b>☷</b>Sections</button><button id="navAdd"><b>＋</b>Add</button><button id="navCopy"><b>⧉</b>Copy</button></nav>
+<div id="toast" class="toast hidden"></div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://rnwpjeflzoppnlosuoxj.supabase.co';
+const SUPABASE_KEY='sb_publishable_ZlIeFuPDTscHUqm8dZMbhQ_sGx5VbCU';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+let user=null,workspace={current:0,projects:[]},activeTab='sections',channel=null,saveTimer=null,remoteApplying=false,dragFrom=-1;
+const fresh=()=>({title:'',plan:'',active:-1,sections:[]});
+const words=s=>(String(s||'').trim().match(/\S+/g)||[]).length;
+const current=()=>workspace.projects[workspace.current];
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.add('hidden'),2300)}
+function status(msg,kind=''){ $('syncText').textContent=msg;$('syncDot').className='dot '+kind; }
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cacheKey(){return 'scriptbook:mobile:'+user.id}
+function normalize(data){const p=Array.isArray(data?.projects)?data.projects:[];return{current:Number.isInteger(data?.current)&&data.current>=0&&data.current<p.length?data.current:0,projects:p.map(x=>({title:String(x?.title||''),plan:String(x?.plan||''),active:Number.isInteger(x?.active)?x.active:-1,sections:Array.isArray(x?.sections)?x.sections.map(s=>({name:String(s?.name||'Untitled section'),screen:String(s?.screen||''),say:String(s?.say||'')})):[]}))}}
+function saveLocal(){if(user) localStorage.setItem(cacheKey(),JSON.stringify(workspace))}
+function scheduleSave(){if(remoteApplying||!user)return;saveLocal();status('Saving…');clearTimeout(saveTimer);saveTimer=setTimeout(saveRemote,650)}
+async function saveRemote(){if(!user)return;try{const {error}=await supabase.from('scriptbook_workspaces').upsert({user_id:user.id,workspace,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;status('Synced','ok');$('saveBadge').textContent='All changes synced'}catch(e){status('Offline · saved on device','bad');$('saveBadge').textContent='Saved on device';console.error(e)}}
+async function loadWorkspace(){status('Loading…');let cached=null;try{cached=normalize(JSON.parse(localStorage.getItem(cacheKey())||'null'))}catch{}try{const {data,error}=await supabase.from('scriptbook_workspaces').select('workspace').eq('user_id',user.id).maybeSingle();if(error)throw error;if(data?.workspace){workspace=normalize(data.workspace)}else{workspace=cached?.projects?.length?cached:{current:0,projects:[fresh()]};await saveRemote()} }catch(e){console.error(e);workspace=cached?.projects?.length?cached:{current:0,projects:[fresh()]};status('Offline · local copy','bad')}if(!workspace.projects.length)workspace={current:0,projects:[fresh()]};saveLocal();renderAll();subscribe()}
+function subscribe(){if(channel)supabase.removeChannel(channel);channel=supabase.channel('scriptbook-workspace-'+user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'scriptbook_workspaces',filter:'user_id=eq.'+user.id},payload=>{if(!payload.new?.workspace)return;const incoming=normalize(payload.new.workspace);if(JSON.stringify(incoming)!==JSON.stringify(workspace)){remoteApplying=true;workspace=incoming;saveLocal();renderAll();remoteApplying=false;status('Updated from cloud','ok')}}).subscribe()}
+function renderAll(){renderProjects();renderSections();renderEditor();$('projectCount').textContent=workspace.projects.length+' project'+(workspace.projects.length===1?'':'s')}
+function renderProjects(){const s=$('projectSelect');s.innerHTML=workspace.projects.map((p,i)=>'<option value="'+i+'">'+esc(p.title||'Untitled video '+(i+1))+'</option>').join('');s.value=String(workspace.current);$('projectTitle').value=current()?.title||''}
+function renderSections(){const p=current();$('sectionList').innerHTML='<div class="section-item '+(p.active===-1?'active':'')+'" data-index="-1"><span class="idx">◎</span><span class="nm">Video plan</span><span class="wc">brief</span></div>'+p.sections.map((s,i)=>'<div class="section-item '+(i===p.active?'active':'')+'" draggable="true" data-index="'+i+'"><span class="idx">⋮⋮</span><span class="nm">'+esc(s.name||'Untitled section')+'</span><span class="wc">'+words(s.say)+'w</span></div>').join('')}
+function renderEditor(){const p=current();$('planView').classList.toggle('hidden',p.active!==-1);$('sectionView').classList.toggle('hidden',p.active===-1||!p.sections.length);$('emptyView').classList.toggle('hidden',p.active===-1||p.sections.length>0);$('planText').value=p.plan||'';$('planWords').textContent=words(p.plan)+' words';if(p.active>=0&&p.sections[p.active]){const s=p.sections[p.active];$('sectionTitle').textContent=s.name||'Untitled section';$('screenText').value=s.screen;$('sayText').value=s.say;$('sectionWords').textContent=words(s.say)+' words · approx. '+Math.ceil(words(s.say)/150)+' min';$('prevSection').disabled=p.active===0;$('nextSection').disabled=p.active===p.sections.length-1} $('navPlan').classList.toggle('active',p.active===-1);$('navSections').classList.toggle('active',p.active!==-1)}
+function go(i){const p=current();p.active=Math.max(-1,Math.min(p.sections.length-1,i));renderSections();renderEditor();scheduleSave()}
+function addSection(){const p=current();p.sections.push({name:'New section',screen:'',say:''});go(p.sections.length-1);$('sectionTitle').focus();toast('Section added')}
+function deleteProject(){if(workspace.projects.length===1){toast('Keep at least one project');return}if(!confirm('Delete this project and all its sections?'))return;workspace.projects.splice(workspace.current,1);workspace.current=Math.max(0,workspace.current-1);renderAll();scheduleSave();toast('Project deleted')}
+function copyScript(){const p=current();const out=[p.title,p.plan?'VIDEO PLAN\n'+p.plan:'',...p.sections.map(s=>'## '+s.name+'\nON SCREEN\n'+(s.screen||'-')+'\nYOU SAY\n'+(s.say||'-'))].filter(Boolean).join('\n\n');navigator.clipboard.writeText(out).then(()=>toast('Full script copied')).catch(()=>toast('Clipboard unavailable'))}
+function exportBackup(){const blob=new Blob([JSON.stringify({app:'scriptbook',version:2,workspace},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scriptbook-backup.json';a.click();URL.revokeObjectURL(a.href)}
+$('authSubmit').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value; if(!email||!password){$('authError').textContent='Enter your email and password.';return}$('authError').textContent='';$('authSubmit').disabled=true;try{const mode=$('authSubmit').dataset.mode||'login';const result=mode==='signup'?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==='signup'&&!result.data.session){$('authError').textContent='Account created. Check your email to confirm, then sign in.'}else if(result.data.user){user=result.data.user;await enterApp()}}catch(e){$('authError').textContent=e.message||'Authentication failed'}finally{$('authSubmit').disabled=false}};
+function authMode(mode){$('authSubmit').dataset.mode=mode;$('authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('authTitle').textContent=mode==='signup'?'Create your workspace':'Welcome back';$('password').autocomplete=mode==='signup'?'new-password':'current-password'}
+$('showLogin').onclick=()=>authMode('login');$('showSignup').onclick=()=>authMode('signup');
+async function enterApp(){ $('auth').classList.add('hidden');$('workspace').classList.remove('hidden');$('logout').classList.remove('hidden');$('mobileNav').classList.remove('hidden');await loadWorkspace()}
+$('logout').onclick=async()=>{if(channel)await supabase.removeChannel(channel);await supabase.auth.signOut();user=null;$('workspace').classList.add('hidden');$('mobileNav').classList.add('hidden');$('logout').classList.add('hidden');$('auth').classList.remove('hidden');status('Signed out')};
+$('projectSelect').onchange=e=>{workspace.current=Number(e.target.value);renderAll();scheduleSave()};
+$('newProject').onclick=()=>{workspace.projects.push(fresh());workspace.current=workspace.projects.length-1;renderAll();$('projectTitle').focus();scheduleSave()};
+$('deleteProject').onclick=deleteProject;
+$('projectTitle').oninput=e=>{current().title=e.target.value;renderProjects();$('projectTitle').value=e.target.value;scheduleSave()};
+$('sectionList').onclick=e=>{const item=e.target.closest('[data-index]');if(item)go(Number(item.dataset.index))};
+$('sectionList').ondragstart=e=>{const item=e.target.closest('[data-index]');if(!item||Number(item.dataset.index)<0)return;dragFrom=Number(item.dataset.index);item.classList.add('dragging');e.dataTransfer.effectAllowed='move'};
+$('sectionList').ondragover=e=>{e.preventDefault();const item=e.target.closest('[data-index]');if(item)item.classList.add('over')};
+$('sectionList').ondragleave=e=>{const item=e.target.closest('[data-index]');if(item)item.classList.remove('over')};
+$('sectionList').ondrop=e=>{e.preventDefault();const item=e.target.closest('[data-index]');if(!item||dragFrom<0)return;const to=Number(item.dataset.index);if(to>=0&&to!==dragFrom){const p=current(),m=p.sections.splice(dragFrom,1)[0];p.sections.splice(to,0,m);if(p.active===dragFrom)p.active=to;else if(dragFrom<p.active&&to>=p.active)p.active--;else if(dragFrom>p.active&&to<=p.active)p.active++;renderAll();scheduleSave()}dragFrom=-1};
+$('sectionList').ondragend=()=>{dragFrom=-1;renderSections()};
+$('addSection').onclick=addSection;$('emptyAdd').onclick=addSection;$('navAdd').onclick=addSection;
+$('planText').oninput=e=>{current().plan=e.target.value;$('planWords').textContent=words(e.target.value)+' words';scheduleSave()};
+$('screenText').oninput=e=>{current().sections[current().active].screen=e.target.value;scheduleSave()};
+$('sayText').oninput=e=>{current().sections[current().active].say=e.target.value;$('sectionWords').textContent=words(e.target.value)+' words · approx. '+Math.ceil(words(e.target.value)/150)+' min';renderSections();scheduleSave()};
+$('startScript').onclick=()=>go(current().sections.length?0:-1);$('prevSection').onclick=()=>go(current().active-1);$('nextSection').onclick=()=>go(current().active+1);
+$('copyScript').onclick=copyScript;$('navCopy').onclick=copyScript;$('exportJson').onclick=exportBackup;
+$('navPlan').onclick=()=>go(-1);$('navSections').onclick=()=>go(current().sections.length?0:-1);
+supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!user){user=session.user;setTimeout(()=>enterApp(),0)}});
+const {data:{session}}=await supabase.auth.getSession();if(session?.user){user=session.user;await enterApp()}
+</script>
+</body></html>
