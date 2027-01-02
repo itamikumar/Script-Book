@@ -1962,6 +1962,43 @@ window.addEventListener("scriptbook:authenticated", function(){
 .native-app textarea{min-height:clamp(230px,48dvh,620px)}
 }
 </style>
+<style id="native-app-layout-override">
+/* Android WebView: keep the editor below the section navigator on narrow and tablet screens. */
+html.native-app .layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%;min-width:0;gap:8px}
+html.native-app .projs{width:100%;max-width:none;min-width:0;flex:0 0 auto}
+html.native-app .stage{display:flex;flex-direction:column;width:100%;max-width:none;min-width:0;flex:1 1 auto}
+html.native-app .book{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%;max-width:none;min-width:0;flex:1 1 auto}
+html.native-app .left{display:flex!important;flex-direction:column!important;width:100%;max-width:none;min-width:0;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--rule);border-radius:14px 14px 0 0}
+html.native-app .right{display:flex!important;flex-direction:column!important;width:100%;max-width:none;min-width:0;flex:1 1 auto;border-radius:0 0 14px 14px}
+html.native-app .toc{display:flex;flex-direction:row;flex-wrap:nowrap;max-width:100%;overflow-x:auto}
+html.native-app .toc li{flex:0 0 auto;min-width:max-content}
+html.native-app .right .cols,html.native-app .right .cols.no-screen{width:100%;max-width:none;min-width:0}
+html.native-app .right textarea{max-width:100%;min-width:0}
+@media(max-width:760px){
+ html.native-app .wrap{width:100%;max-width:none;padding-left:8px;padding-right:8px}
+ html.native-app .projs{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr) 40px}
+ html.native-app .left{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 9px}
+ html.native-app .left h2{display:none}
+ html.native-app .left .toc{grid-column:1/-1}
+ html.native-app .right{padding:11px 10px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ html.native-app .wrap{width:100%;max-width:none}
+ html.native-app .projs{display:grid;grid-template-columns:minmax(90px,.5fr) minmax(150px,1fr) minmax(180px,1.4fr) auto}
+ html.native-app .book{display:flex!important;flex-direction:column!important}
+ html.native-app .left{display:flex!important;flex-direction:row!important;flex-wrap:wrap}
+ html.native-app .left h2{display:block}
+ html.native-app .left .toc{flex:1 1 100%;order:3}
+ html.native-app .right{padding:18px}
+}
+</style>
+<script>
+(function(){
+ function markNative(){document.documentElement.classList.add("native-app");if(document.body)document.body.classList.add("native-app");}
+ markNative();
+ document.addEventListener("DOMContentLoaded",markNative,{once:true});
+})();
+</script>
 </head><body>' + b + cmt(list) + '\n</body></html>\n';
   }
   function csvq(v){ v = String(v == null ? "" : v); if(/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
